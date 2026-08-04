@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)https://rmalump.github.io/Calculadora-EXamen/ -->
+<html lang="es"><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/content/location/location.js" id="eppiocemhmnlbhjplcgkofciiegomcon"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/extend-native-history-api.js"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/requests.js"></script><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Examen</title>
+  <link href="./Calculadora de Examen_files/css2" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f2f1ee;
+      --surface:   #ffffff;
+      --surface2:  #ebe9e5;
+      --border:    #d8d5d0;
+      --border2:   #b8b4ae;
+      --text:      #1c1a17;
+      --text2:     #54524e;
+      --text3:     #96938e;
+
+      --ok:        #2d7a50;
+      --ok-bg:     #d8f0e4;
+      --ok-border: #a8dbc0;
+
+      --warn:      #8c5e1a;
+      --warn-bg:   #fcefd8;
+      --warn-border:#e8c888;
+
+      --danger:    #9e2a2a;
+      --danger-bg: #fde0e0;
+      --danger-border:#e8a8a8;
+
+      --info:      #1e5c9e;
+      --info-bg:   #d8eaf8;
+      --info-border:#88b8e8;
+
+      --cut:       #6b3d9e;
+      --cut-bg:    #ead8f8;
+      --cut-border:#c088e0;
+
+      --blank:     #3d6b7a;
+      --blank-bg:  #d8edf2;
+      --blank-border:#88c4d8;
+
+      --unset:     #7a5c1e;
+      --unset-bg:  #fef3d8;
+      --unset-border:#e8c96a;
+
+      --radius:    4px;
+      --radius-lg: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 40px;
+      background: var(--surface);
+    }
+    .tab-btn {
+      padding: 9px 22px;
+      border: none; background: transparent;
+      color: var(--text3);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+      border-right: 1px solid var(--border);
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--text); color: var(--bg); }
+    .tab-btn:hover:not(.active) { background: var(--surface2); color: var(--text2); }
+
+    /* ── Pages ── */
+    .page { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 700px; }
+    .page.active { display: flex; }
+
+    /* ── Page header ── */
+    .page-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .page-header-left h1 {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 300; font-size: 1.5rem;
+      letter-spacing: -0.02em; color: var(--text);
+    }
+    .page-header-left p {
+      margin-top: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem; color: var(--text3); letter-spacing: 0.04em;
+    }
+    .save-btn {
+      flex-shrink: 0;
+      width: 34px; height: 34px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text3);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      margin-top: 2px;
+    }
+    .save-btn:hover { border-color: var(--info); color: var(--info); background: var(--info-bg); }
+    .save-btn svg { width: 15px; height: 15px; }
+
+    /* ── Penalty + controls top row ── */
+    .top-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .penalty-bar { display: flex; gap: 6px; }
+    .pen-btn {
+      padding: 4px 11px;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      background: var(--surface); color: var(--text3);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.63rem; letter-spacing: 0.04em;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .pen-btn:hover { border-color: var(--text3); color: var(--text2); }
+    .pen-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* ── Controls row ── */
+    .controls {
+      display: flex; gap: 10px; width: 100%; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .ctrl-item {
+      display: flex; flex-direction: column; gap: 5px;
+      flex: 1; min-width: 110px;
+    }
+    .ctrl-item label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3);
+    }
+    .counter {
+      display: flex; border: 1px solid var(--border2);
+      border-radius: var(--radius); overflow: hidden; background: var(--surface);
+    }
+    .counter button {
+      width: 32px; height: 34px; background: transparent; border: none;
+      color: var(--text3); font-size: 1rem; font-family: 'IBM Plex Mono', monospace;
+      cursor: pointer; transition: background 0.12s, color 0.12s;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .counter button:hover { background: var(--surface2); color: var(--text); }
+    .counter input {
+      flex: 1; min-width: 0; height: 34px; text-align: center;
+      font-size: 0.88rem; font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+      color: var(--text); background: transparent; border: none;
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+      outline: none; -moz-appearance: textfield;
+    }
+    .counter input::-webkit-outer-spin-button,
+    .counter input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .counter input:focus { background: var(--surface2); }
+    .counter-blank {
+      border-color: var(--unset-border) !important;
+      background: var(--unset-bg) !important;
+    }
+    .counter-blank button { color: var(--unset) !important; }
+    .counter-blank button:hover { background: var(--unset-bg); color: var(--unset) !important; }
+    .counter-blank input {
+      color: var(--unset) !important;
+      border-left-color: var(--unset-border) !important;
+      border-right-color: var(--unset-border) !important;
+    }
+
+    /* ── Cards grid — equal heights via subgrid rows ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      width: 100%;
+      background: var(--border);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 540px) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      padding: 18px 18px 16px;
+      display: flex; flex-direction: column;
+    }
+    /* accent strip top */
+    .card { border-top: 3px solid transparent; }
+    .card.c-green  { border-top-color: var(--ok); }
+    .card.c-red    { border-top-color: var(--danger); }
+    .card.c-blue   { border-top-color: var(--info); }
+    .card.c-gold   { border-top-color: var(--warn); }
+    .card.c-purple { border-top-color: var(--cut); }
+    .card.c-teal   { border-top-color: var(--blank); }
+    .card.c-amber  { border-top-color: var(--unset); }
+
+    .card-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text3); margin-bottom: 8px;
+    }
+    .card-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(1.4rem, 4vw, 2.6rem); font-weight: 500; color: var(--text);
+      line-height: 1; letter-spacing: -0.03em;
+      flex: 1;
+    }
+    /* tint card-value per type */
+    .card.c-green  .card-value { color: var(--ok); }
+    .card.c-red    .card-value { color: var(--danger); }
+    .card.c-blue   .card-value { color: var(--info); }
+    .card.c-gold   .card-value { color: var(--warn); }
+    .card.c-purple .card-value { color: var(--cut); }
+    .card.c-teal   .card-value { color: var(--blank); }
+    .card.c-amber  .card-value { color: var(--unset); }
+
+    .card-sub {
+      font-size: 0.68rem; color: var(--text3);
+      font-family: 'IBM Plex Mono', monospace; margin-top: 5px;
+    }
+    .nota-badge {
+      display: inline-block; margin-top: 7px; padding: 2px 7px;
+      border-radius: var(--radius);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 500;
+      width: fit-content;
+    }
+
+    /* nota de corte inside card */
+    .cut-row {
+      display: flex; align-items: center; gap: 5px;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .cut-row label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--text3); white-space: nowrap;
+    }
+    .cut-input {
+      width: 64px; height: 26px; padding: 0 5px;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      background: var(--surface2);
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--text);
+      outline: none; -moz-appearance: textfield;
+    }
+    .cut-input::-webkit-outer-spin-button,
+    .cut-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .cut-input:focus { border-color: var(--text3); background: var(--surface); }
+    .cut-status {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem;
+      letter-spacing: 0.05em; padding: 2px 6px; border-radius: var(--radius);
+    }
+
+    /* ── Conversión secundaria a escalas 0-10 / 0-5 (solo referencia) ── */
+    .conv-note {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.02em;
+      color: var(--text3); opacity: 0.75;
+      margin-top: 4px; font-style: italic;
+    }
+
+    /* ── Aviso de advertencia ── */
+    .disclaimer-note {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      color: var(--warn);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.70rem;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+    }
+    .disclaimer-note strong {
+      font-weight: 500;
+      color: var(--warn);
+    }
+    .disclaimer-note br { display: block; content: ""; margin: 2px 0; }
+
+    /* ── Section label + divider ── */
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3);
+      align-self: flex-start; margin-bottom: 12px; margin-top: 2px;
+    }
+    .section-divider {
+      width: 100%; border: none; border-top: 1px solid var(--border); margin: 32px 0 28px;
+    }
+
+    /* ── Combined box ── */
+    .combined-box {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border2); border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      display: flex; align-items: stretch; gap: 0; flex-wrap: wrap;
+    }
+    .cb-cell {
+      flex: 1; min-width: 100px; padding: 0 20px;
+      border-right: 1px solid var(--border);
+    }
+    .cb-cell:first-child { padding-left: 0; }
+    .cb-cell:last-child  { border-right: none; }
+    .cb-label {
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px;
+    }
+    .cb-value {
+      font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem;
+      font-weight: 500; color: var(--text); letter-spacing: -0.03em;
+    }
+    .cb-sub { font-size: 0.63rem; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; }
+    .combined-box .cut-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* ── Actions ── */
+    .actions { width: 100%; display: flex; justify-content: flex-start; margin-top: 24px; }
+    .reset-btn {
+      padding: 6px 14px; background: transparent;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      color: var(--text3); font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .reset-btn:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+<script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="38bf691a-5338-4ad1-a4b7-c2d60d7138ba" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="38bf691a-5338-4ad1-a4b7-c2d60d7138ba" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/101.js"></script><style>#t1-escala::-webkit-outer-spin-button,#t1-escala::-webkit-inner-spin-button,#t2A-escala::-webkit-outer-spin-button,#t2A-escala::-webkit-inner-spin-button,#t2B-escala::-webkit-outer-spin-button,#t2B-escala::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}#t1-escala,#t2A-escala,#t2B-escala{-moz-appearance:textfield;}</style></head>
+<body __processed_d2ec0a41-85fe-450e-b0ab-ce0e41050da3__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJlbmFibGVkIiwiTElOS0VESU4iOiJlbmFibGVkIiwiQ09ORklHIjoiZGlzYWJsZWQifSwidmVyc2lvbiI6IjIuMS4yIiwic2NvcmUiOjIwMTAyMH1d">
+
+<div class="tab-bar" bis_skin_checked="1">
+  <button class="tab-btn active" onclick="switchTab(&#39;tab1&#39;)">Calculadora básica</button>
+  <button class="tab-btn" onclick="switchTab(&#39;tab2&#39;)">Calculadora examen</button>
+  <button class="tab-btn" onclick="switchTab(&#39;tab3&#39;)">Nota del tribunal</button>
+</div>
+
+
+<!-- ══════════════════════════════
+     PESTAÑA 1
+     ══════════════════════════════ -->
+<div id="tab1" class="page active" bis_skin_checked="1">
+
+  <div class="page-header" bis_skin_checked="1">
+    <div class="page-header-left" bis_skin_checked="1">
+      <h1>Calculadora básica</h1>
+      <p>Aciertos +1 · Fallos −<span id="t1-pen-label">1/4</span> · Nota sobre 70</p>
+    </div>
+    <button class="save-btn" title="Guardar" onclick="saveHTML()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 13H3a1 1 0 0 1-1-1V3l2-2h7.5L14 3.5V12a1 1 0 0 1-1 1Z"></path>
+        <rect x="5" y="9" width="6" height="4" rx="0.5"></rect>
+        <rect x="5" y="1" width="5" height="3.5" rx="0.5"></rect>
+      </svg>
+    </button>
+  </div>
+
+  <div class="top-row" bis_skin_checked="1">
+    <div class="penalty-bar" bis_skin_checked="1">
+      <button class="pen-btn active" id="t1-btn-ss" onclick="t1setPenalty(1/4)">Seguridad Social −¼</button>
+      <button class="pen-btn" id="t1-btn-age" onclick="t1setPenalty(1/3)">Descuento AGE −⅓</button>
+    </div>
+  </div>
+
+  <div class="controls" bis_skin_checked="1">
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Acertadas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t1change(&#39;aciertos&#39;,-1)">−</button>
+        <input id="t1-aciertos" type="number" min="0" value="0" oninput="t1type(&#39;aciertos&#39;,this.value)">
+        <button onclick="t1change(&#39;aciertos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Falladas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t1change(&#39;fallos&#39;,-1)">−</button>
+        <input id="t1-fallos" type="number" min="0" value="0" oninput="t1type(&#39;fallos&#39;,this.value)">
+        <button onclick="t1change(&#39;fallos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>En blanco</label>
+      <div class="counter counter-blank" bis_skin_checked="1">
+        <button onclick="t1change(&#39;blanco&#39;,-1)">−</button>
+        <input id="t1-blanco" type="number" min="0" value="0" oninput="t1type(&#39;blanco&#39;,this.value)">
+        <button onclick="t1change(&#39;blanco&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Total preguntas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t1change(&#39;total&#39;,-1)">−</button>
+        <input id="t1-total" type="number" min="1" value="100" oninput="t1type(&#39;total&#39;,this.value)">
+        <button onclick="t1change(&#39;total&#39;, 1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" bis_skin_checked="1">
+    <div class="card c-green" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Acertadas</div>
+      <div class="card-value" id="t1-val-aciertos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t1-sub-aciertos" bis_skin_checked="1">+0,00 pts</div>
+    </div>
+    <div class="card c-red" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Falladas</div>
+      <div class="card-value" id="t1-val-fallos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t1-sub-fallos" bis_skin_checked="1">−0,00 pts</div>
+    </div>
+    <div class="card c-teal" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Sin asignar</div>
+      <div class="card-value" id="t1-val-blanco" bis_skin_checked="1">100</div>
+      <div class="card-sub" id="t1-sub-blanco" bis_skin_checked="1">preguntas libres · sin penalización</div>
+    </div>
+    <div class="card c-blue" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Resultado bruto</div>
+      <div class="card-value" id="t1-val-resultado" bis_skin_checked="1">0,00</div>
+      <div class="card-sub" bis_skin_checked="1">de <span id="t1-sub-total">100</span> preguntas</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte bruto</label>
+        <input class="cut-input" id="t1-cut-bruto" type="number" min="0" step="0.01" placeholder="—" oninput="t1syncCut(&#39;bruto&#39;,this.value)">
+        <span class="cut-status" id="t1-cut-bruto-st"></span>
+      </div>
+    </div>
+    <div class="card c-gold" style="grid-column: span 2;" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Nota transformada</div>
+      <div class="card-value" id="t1-val-trans" style="font-size:2rem;" bis_skin_checked="1">—</div>
+      <div id="t1-badge" class="nota-badge" style="background: transparent; color: var(--text3); border: 1px solid transparent;" bis_skin_checked="1">—</div>
+      <div class="card-sub" style="margin-top:7px;" bis_skin_checked="1">Nota sobre <input id="t1-escala" type="number" min="1" value="70" step="1" style="width:42px;height:20px;padding:0 4px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:0.75rem;color:var(--text);outline:none;-moz-appearance:textfield;vertical-align:middle;" oninput="t1changeEscala(this.value)" title="Nota máxima editable">: <span id="t1-val-nota">0,00</span> / <span id="t1-sub-escala">70</span></div>
+      <div class="conv-note" bis_skin_checked="1">ref. escala normal: <span id="t1-val-10">0,00</span>/10 · <span id="t1-val-5">0,00</span>/5</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte /<span id="t1-cut-escala-label">70</span></label>
+        <input class="cut-input" id="t1-cut-nota" type="number" min="0" step="0.01" placeholder="—" oninput="t1syncCut(&#39;nota&#39;,this.value)">
+        <span class="cut-status" id="t1-cut-nota-st"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" bis_skin_checked="1">
+    <button class="reset-btn" onclick="t1reset()">Reiniciar</button>
+  </div>
+
+  <div class="disclaimer-note" bis_skin_checked="1">
+    <strong>⚠ Advertencia importante:</strong><br>
+    Superar la nota de corte transformada no garantiza obtener plaza: depende del número de plazas convocadas y de cuántos aspirantes superen dicho corte con notas transformadas más altas.<br>
+    <br>
+    <strong>Convocatoria 2026 — Información importante:</strong><br>
+    <br>
+    <strong>Participantes:</strong><br>
+    • Primera parte: 2.952 personas (sistema general) + 298 (turno de reserva)<br>
+    • Segunda parte: 971 personas (sistema general) + 85 (turno de reserva)<br>
+    <br>
+    <strong>Condiciones de aprobación:</strong><br>
+    • En caso de empate en la nota de corte, todas las personas con esa nota se consideran aprobadas en esa parte.<br>
+    • Los opositores que superen ambas partes y obtengan puntuación superior accederán a plaza hasta cubrir el número de plazas disponibles.<br>
+    • Superar la nota de corte transformada no garantiza plaza: depende del número de plazas y de cuántos aspirantes con notas más altas superen el corte.
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PESTAÑA 2
+     ══════════════════════════════ -->
+<div id="tab2" class="page" bis_skin_checked="1">
+
+  <div class="page-header" bis_skin_checked="1">
+    <div class="page-header-left" bis_skin_checked="1">
+      <h1>Calculadora examen</h1>
+      <p>Dos partes · Cada parte sobre 50 · Aciertos +1 · Fallos −<span id="t2-pen-label">1/4</span></p>
+    </div>
+    <button class="save-btn" title="Guardar" onclick="saveHTML()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 13H3a1 1 0 0 1-1-1V3l2-2h7.5L14 3.5V12a1 1 0 0 1-1 1Z"></path>
+        <rect x="5" y="9" width="6" height="4" rx="0.5"></rect>
+        <rect x="5" y="1" width="5" height="3.5" rx="0.5"></rect>
+      </svg>
+    </button>
+  </div>
+
+  <div class="top-row" bis_skin_checked="1">
+    <div class="penalty-bar" bis_skin_checked="1">
+      <button class="pen-btn active" id="t2-btn-ss" onclick="t2setPenalty(1/4)">Seguridad Social −¼</button>
+      <button class="pen-btn" id="t2-btn-age" onclick="t2setPenalty(1/3)">Descuento AGE −⅓</button>
+    </div>
+  </div>
+
+  <!-- PARTE A -->
+  <div class="section-label" bis_skin_checked="1">Parte A</div>
+  <div class="controls" bis_skin_checked="1">
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Acertadas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;A&#39;,&#39;aciertos&#39;,-1)">−</button>
+        <input id="t2A-aciertos" type="number" min="0" value="0" oninput="t2type(&#39;A&#39;,&#39;aciertos&#39;,this.value)">
+        <button onclick="t2change(&#39;A&#39;,&#39;aciertos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Falladas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;A&#39;,&#39;fallos&#39;,-1)">−</button>
+        <input id="t2A-fallos" type="number" min="0" value="0" oninput="t2type(&#39;A&#39;,&#39;fallos&#39;,this.value)">
+        <button onclick="t2change(&#39;A&#39;,&#39;fallos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>En blanco</label>
+      <div class="counter counter-blank" bis_skin_checked="1">
+        <button onclick="t2change(&#39;A&#39;,&#39;blanco&#39;,-1)">−</button>
+        <input id="t2A-blanco" type="number" min="0" value="0" oninput="t2type(&#39;A&#39;,&#39;blanco&#39;,this.value)">
+        <button onclick="t2change(&#39;A&#39;,&#39;blanco&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Total preguntas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;A&#39;,&#39;total&#39;,-1)">−</button>
+        <input id="t2A-total" type="number" min="1" value="70" oninput="t2type(&#39;A&#39;,&#39;total&#39;,this.value)">
+        <button onclick="t2change(&#39;A&#39;,&#39;total&#39;, 1)">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid" bis_skin_checked="1">
+    <div class="card c-green" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Acertadas (A)</div>
+      <div class="card-value" id="t2A-val-aciertos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t2A-sub-aciertos" bis_skin_checked="1">+0,00 pts</div>
+    </div>
+    <div class="card c-red" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Falladas (A)</div>
+      <div class="card-value" id="t2A-val-fallos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t2A-sub-fallos" bis_skin_checked="1">−0,00 pts</div>
+    </div>
+    <div class="card c-teal" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Sin asignar (A)</div>
+      <div class="card-value" id="t2A-val-blanco" bis_skin_checked="1">70</div>
+      <div class="card-sub" id="t2A-sub-blanco" bis_skin_checked="1">preguntas libres · sin penalización</div>
+    </div>
+    <div class="card c-blue" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Resultado bruto (A)</div>
+      <div class="card-value" id="t2A-val-resultado" bis_skin_checked="1">0,00</div>
+      <div class="card-sub" bis_skin_checked="1">de <span id="t2A-sub-total">70</span> preguntas</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte bruto</label>
+        <input class="cut-input" id="t2A-cut-bruto" type="number" min="0" step="0.01" placeholder="—" value="41" oninput="t2syncCut(&#39;A&#39;,&#39;bruto&#39;,this.value)">
+        <span class="cut-status" id="t2A-cut-bruto-st"></span>
+      </div>
+    </div>
+    <div class="card c-purple" style="grid-column: span 2;" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Nota sobre <input id="t2A-escala" type="number" min="1" value="50" step="1" style="width:42px;height:20px;padding:0 4px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:0.75rem;color:var(--text);outline:none;-moz-appearance:textfield;vertical-align:middle;" oninput="t2changeEscala(&#39;A&#39;,this.value)" title="Nota máxima editable"> (A)</div>
+      <div class="card-value" id="t2A-val-nota" bis_skin_checked="1">0,00</div>
+      <div class="card-sub" bis_skin_checked="1">puntos sobre <span id="t2A-sub-escala">50</span></div>
+      <div id="t2A-badge" class="nota-badge" style="background: transparent; color: var(--text3); border: 1px solid transparent;" bis_skin_checked="1">—</div>
+      <div class="conv-note" bis_skin_checked="1">ref. escala normal: <span id="t2A-val-10">0,00</span>/10 · <span id="t2A-val-5">0,00</span>/5</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte /<span id="t2A-cut-escala-label">50</span></label>
+        <input class="cut-input" id="t2A-cut-nota" type="number" min="0" step="0.01" placeholder="—" oninput="t2syncCut(&#39;A&#39;,&#39;nota&#39;,this.value)">
+        <span class="cut-status" id="t2A-cut-nota-st"></span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- PARTE B -->
+  <div class="section-label" bis_skin_checked="1">Parte B</div>
+  <div class="controls" bis_skin_checked="1">
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Acertadas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;B&#39;,&#39;aciertos&#39;,-1)">−</button>
+        <input id="t2B-aciertos" type="number" min="0" value="0" oninput="t2type(&#39;B&#39;,&#39;aciertos&#39;,this.value)">
+        <button onclick="t2change(&#39;B&#39;,&#39;aciertos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Falladas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;B&#39;,&#39;fallos&#39;,-1)">−</button>
+        <input id="t2B-fallos" type="number" min="0" value="0" oninput="t2type(&#39;B&#39;,&#39;fallos&#39;,this.value)">
+        <button onclick="t2change(&#39;B&#39;,&#39;fallos&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>En blanco</label>
+      <div class="counter counter-blank" bis_skin_checked="1">
+        <button onclick="t2change(&#39;B&#39;,&#39;blanco&#39;,-1)">−</button>
+        <input id="t2B-blanco" type="number" min="0" value="0" oninput="t2type(&#39;B&#39;,&#39;blanco&#39;,this.value)">
+        <button onclick="t2change(&#39;B&#39;,&#39;blanco&#39;, 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-item" bis_skin_checked="1">
+      <label>Total preguntas</label>
+      <div class="counter" bis_skin_checked="1">
+        <button onclick="t2change(&#39;B&#39;,&#39;total&#39;,-1)">−</button>
+        <input id="t2B-total" type="number" min="1" value="15" oninput="t2type(&#39;B&#39;,&#39;total&#39;,this.value)">
+        <button onclick="t2change(&#39;B&#39;,&#39;total&#39;, 1)">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid" bis_skin_checked="1">
+    <div class="card c-green" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Acertadas (B)</div>
+      <div class="card-value" id="t2B-val-aciertos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t2B-sub-aciertos" bis_skin_checked="1">+0,00 pts</div>
+    </div>
+    <div class="card c-red" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Falladas (B)</div>
+      <div class="card-value" id="t2B-val-fallos" bis_skin_checked="1">0</div>
+      <div class="card-sub" id="t2B-sub-fallos" bis_skin_checked="1">−0,00 pts</div>
+    </div>
+    <div class="card c-teal" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Sin asignar (B)</div>
+      <div class="card-value" id="t2B-val-blanco" bis_skin_checked="1">15</div>
+      <div class="card-sub" id="t2B-sub-blanco" bis_skin_checked="1">preguntas libres · sin penalización</div>
+    </div>
+    <div class="card c-blue" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Resultado bruto (B)</div>
+      <div class="card-value" id="t2B-val-resultado" bis_skin_checked="1">0,00</div>
+      <div class="card-sub" bis_skin_checked="1">de <span id="t2B-sub-total">15</span> preguntas</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte bruto</label>
+        <input class="cut-input" id="t2B-cut-bruto" type="number" min="0" step="0.01" placeholder="—" value="12.5" oninput="t2syncCut(&#39;B&#39;,&#39;bruto&#39;,this.value)">
+        <span class="cut-status" id="t2B-cut-bruto-st"></span>
+      </div>
+    </div>
+    <div class="card c-purple" style="grid-column: span 2;" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Nota sobre <input id="t2B-escala" type="number" min="1" value="50" step="1" style="width:42px;height:20px;padding:0 4px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);font-family:&#39;IBM Plex Mono&#39;,monospace;font-size:0.75rem;color:var(--text);outline:none;-moz-appearance:textfield;vertical-align:middle;" oninput="t2changeEscala(&#39;B&#39;,this.value)" title="Nota máxima editable"> (B)</div>
+      <div class="card-value" id="t2B-val-nota" bis_skin_checked="1">0,00</div>
+      <div class="card-sub" bis_skin_checked="1">puntos sobre <span id="t2B-sub-escala">50</span></div>
+      <div id="t2B-badge" class="nota-badge" style="background: transparent; color: var(--text3); border: 1px solid transparent;" bis_skin_checked="1">—</div>
+      <div class="conv-note" bis_skin_checked="1">ref. escala normal: <span id="t2B-val-10">0,00</span>/10 · <span id="t2B-val-5">0,00</span>/5</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte /<span id="t2B-cut-escala-label">50</span></label>
+        <input class="cut-input" id="t2B-cut-nota" type="number" min="0" step="0.01" placeholder="—" oninput="t2syncCut(&#39;B&#39;,&#39;nota&#39;,this.value)">
+        <span class="cut-status" id="t2B-cut-nota-st"></span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <div class="section-label" bis_skin_checked="1">Total combinado</div>
+  <div class="combined-box" bis_skin_checked="1">
+    <div class="cb-cell" bis_skin_checked="1">
+      <div class="cb-label" bis_skin_checked="1">Parte A / 50</div>
+      <div class="cb-value" id="comb-A" bis_skin_checked="1">0,00</div>
+      <div class="cb-sub" bis_skin_checked="1">puntos</div>
+      <div class="conv-note" bis_skin_checked="1">ref.: <span id="comb-A-5">0,00</span> /5</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte A</label>
+        <span class="cut-status" id="comb-cut-A-st"></span>
+      </div>
+    </div>
+    <div class="cb-cell" bis_skin_checked="1">
+      <div class="cb-label" bis_skin_checked="1">Parte B / 50</div>
+      <div class="cb-value" id="comb-B" bis_skin_checked="1">0,00</div>
+      <div class="cb-sub" bis_skin_checked="1">puntos</div>
+      <div class="conv-note" bis_skin_checked="1">ref.: <span id="comb-B-5">0,00</span> /5</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte B</label>
+        <span class="cut-status" id="comb-cut-B-st"></span>
+      </div>
+    </div>
+    <div class="cb-cell" bis_skin_checked="1">
+      <div class="cb-label" bis_skin_checked="1">Nota transformada / 100</div>
+      <div class="cb-value" id="comb-total-trans" style="font-size:2rem;" bis_skin_checked="1">—</div>
+      <div id="comb-total-badge" class="nota-badge" style="background: transparent; color: var(--text3); border: 1px solid transparent;" bis_skin_checked="1">—</div>
+      <div class="cb-sub" style="margin-top:7px;" bis_skin_checked="1">Nota bruta: <span id="comb-total">0,00</span> / 100</div>
+      <div class="conv-note" bis_skin_checked="1">ref.: <span id="comb-total-10">0,00</span> /10</div>
+      <div class="cut-row" bis_skin_checked="1">
+        <label>Corte /100</label>
+        <input class="cut-input" id="comb-cut" type="number" min="0" step="0.01" placeholder="—" oninput="combSyncCut(this.value)">
+        <span class="cut-status" id="comb-cut-st"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" bis_skin_checked="1">
+    <button class="reset-btn" onclick="t2reset()">Reiniciar</button>
+  </div>
+
+  <div class="disclaimer-note" bis_skin_checked="1">
+    <strong>⚠ Advertencia importante:</strong><br>
+    Superar la nota de corte transformada no garantiza obtener plaza: depende del número de plazas convocadas y de cuántos aspirantes superen dicho corte con notas transformadas más altas.<br>
+    <br>
+    <strong>Convocatoria 2026 — Información importante:</strong><br>
+    <br>
+    <strong>Participantes:</strong><br>
+    • Primera parte: 2.952 personas (sistema general) + 298 (turno de reserva)<br>
+    • Segunda parte: 971 personas (sistema general) + 85 (turno de reserva)<br>
+    <br>
+    <strong>Condiciones de aprobación:</strong><br>
+    • En caso de empate en la nota de corte, todas las personas con esa nota se consideran aprobadas en esa parte.<br>
+    • Los opositores que superen ambas partes y obtengan puntuación superior accederán a plaza hasta cubrir el número de plazas disponibles.<br>
+    • Superar la nota de corte transformada no garantiza plaza: depende del número de plazas y de cuántos aspirantes con notas más altas superen el corte.
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PESTAÑA 3
+     ══════════════════════════════ -->
+<div id="tab3" class="page" bis_skin_checked="1">
+
+  <div class="page-header" bis_skin_checked="1">
+    <div class="page-header-left" bis_skin_checked="1">
+      <h1>Nota del tribunal</h1>
+      <p>Introduce directamente la nota de cada parte tal y como la publique el tribunal · Parte A sobre 70 · Parte B sobre 15. Añade secciones para comparar varias notas.</p>
+    </div>
+  </div>
+
+  <div class="section-label" bis_skin_checked="1">Corte global</div>
+  <p class="conv-note" style="font-style:normal; opacity:1; margin-bottom:8px;" bis_skin_checked="1">Se aplica a todas las secciones, salvo que una sección active su propio corte.</p>
+  <div class="grid" bis_skin_checked="1">
+    <div class="card c-blue" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Corte global Parte A</div>
+      <input class="cut-input" id="t3-global-cutA" type="number" step="0.01" value="41" style="width:100%; height:34px; font-size:1.2rem; margin-top:6px;" oninput="t3globalCutChange()">
+      <div class="card-sub" bis_skin_checked="1">sobre 70</div>
+    </div>
+    <div class="card c-purple" bis_skin_checked="1">
+      <div class="card-label" bis_skin_checked="1">Corte global Parte B</div>
+      <input class="cut-input" id="t3-global-cutB" type="number" step="0.01" value="12.5" style="width:100%; height:34px; font-size:1.2rem; margin-top:6px;" oninput="t3globalCutChange()">
+      <div class="card-sub" bis_skin_checked="1">sobre 15</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <div id="t3-sections" bis_skin_checked="1"></div>
+
+  <div class="actions" style="gap:10px;" bis_skin_checked="1">
+    <button class="reset-btn" onclick="t3addSection()">+ Añadir sección para comparar</button>
+    <button class="reset-btn" onclick="t3reset()">Reiniciar todo</button>
+  </div>
+
+  <div class="disclaimer-note" bis_skin_checked="1">
+    <strong>⚠ Advertencia importante:</strong><br>
+    Superar la nota de corte transformada no garantiza obtener plaza: depende del número de plazas convocadas y de cuántos aspirantes superen dicho corte con notas transformadas más altas.<br>
+    <br>
+    <strong>Convocatoria 2026 — Información importante:</strong><br>
+    <br>
+    <strong>Participantes:</strong><br>
+    • Primera parte: 2.952 personas (sistema general) + 298 (turno de reserva)<br>
+    • Segunda parte: 971 personas (sistema general) + 85 (turno de reserva)<br>
+    <br>
+    <strong>Condiciones de aprobación:</strong><br>
+    • En caso de empate en la nota de corte, todas las personas con esa nota se consideran aprobadas en esa parte.<br>
+    • Los opositores que superen ambas partes y obtengan puntuación superior accederán a plaza hasta cubrir el número de plazas disponibles.<br>
+    • Superar la nota de corte transformada no garantiza plaza: depende del número de plazas y de cuántos aspirantes con notas más altas superen el corte.
+  </div>
+</div>
+
+
+<script>
+  /* ─── tab switching ─── */
+  function switchTab(id) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const idx = id==='tab1'?0:(id==='tab2'?1:2);
+    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  }
+
+  /* ─── save HTML with current state baked in ─── */
+  function saveHTML() {
+    const html = document.documentElement.outerHTML;
+    const blob = new Blob([html], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const d = new Date();
+    const ts = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+    a.download = `calculadora_examen_${ts}.html`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /* ─── helpers ─── */
+  const fmt = n => n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmtFrac = p => Math.abs(p-1/4)<0.001 ? '1/4' : '1/3';
+
+  function setBadge(el, pct, val) {
+    let label,bg,col,border;
+    if      (pct>=0.9) {label='Sobresaliente';bg='var(--ok-bg)';col='var(--ok)';border='var(--ok-border)';}
+    else if (pct>=0.7) {label='Notable';      bg='var(--warn-bg)';col='var(--warn)';border='var(--warn-border)';}
+    else if (pct>=0.5) {label='Aprobado';     bg='var(--info-bg)';col='var(--info)';border='var(--info-border)';}
+    else if (val>0)    {label='Insuficiente'; bg='var(--danger-bg)';col='var(--danger)';border='var(--danger-border)';}
+    else               {label='—';           bg='transparent';col='var(--text3)';border='transparent';}
+    el.textContent=label; el.style.background=bg; el.style.color=col;
+    el.style.border=`1px solid ${border}`;
+  }
+
+  function setCutStatus(el, current, cutVal) {
+    if (cutVal===null||isNaN(cutVal)||cutVal==='') {
+      el.textContent=''; el.style.background=''; el.style.color=''; return;
+    }
+    const above = current >= cutVal;
+    el.textContent = above ? '▲ supera' : '▼ no llega';
+    el.style.background = above ? 'var(--ok-bg)' : 'var(--danger-bg)';
+    el.style.color      = above ? 'var(--ok)'    : 'var(--danger)';
+  }
+
+  /* ══════════ PESTAÑA 1 ══════════ */
+  const s1 = {aciertos:0,fallos:0,blanco:0,total:100,pen:1/4,escala:70,cutBruto:null,cutNota:null};
+
+  /* Nota transformada: NT = 25 + (25/(NM-NC))*(ND-NC)
+     NM = nota máxima bruta (perfección = total preguntas)
+     NC = nota de corte bruta (editable en "Corte bruto")
+     ND = nota bruta obtenida
+     Resultado: 25 puntos en el corte -> 50 puntos en la puntuación perfecta */
+  function t1calcTransformada() {
+    const bruto = s1.aciertos - s1.fallos * s1.pen;
+    const NC = s1.cutBruto;
+    const NM = s1.total;
+    if (NC === null || NC === undefined || isNaN(NC) || NM === NC) return null;
+    return 25 + (25 / (NM - NC)) * (bruto - NC);
+  }
+
+  function t1setPenalty(v) {
+    s1.pen=v;
+    document.getElementById('t1-pen-label').textContent=fmtFrac(v);
+    const age=Math.abs(v-1/3)<0.001;
+    document.getElementById('t1-btn-ss').classList.toggle('active',!age);
+    document.getElementById('t1-btn-age').classList.toggle('active',age);
+    t1renderCards();
+  }
+
+  function t1changeEscala(val) {
+    const n = parseFloat(val);
+    if (!isNaN(n) && n >= 1) { s1.escala = n; }
+    t1renderCards();
+  }
+
+  function t1syncCut(source, rawVal) {
+    const v=parseFloat(rawVal);
+    if(isNaN(v)||rawVal==='') {
+      s1.cutBruto=null; s1.cutNota=null;
+      document.getElementById('t1-cut-bruto').value='';
+      document.getElementById('t1-cut-nota').value='';
+    } else if(source==='bruto') {
+      s1.cutBruto=v;
+      s1.cutNota=s1.total>0?(v/s1.total)*s1.escala:0;
+      document.getElementById('t1-cut-nota').value=fmt(s1.cutNota).replace(',','.');
+    } else {
+      s1.cutNota=v;
+      s1.cutBruto=s1.total>0?(v/s1.escala)*s1.total:0;
+      document.getElementById('t1-cut-bruto').value=fmt(s1.cutBruto).replace(',','.');
+    }
+    t1renderCards();
+  }
+
+  function t1clamp() {
+    const max = s1.total - s1.blanco;
+    if (s1.aciertos + s1.fallos > max) {
+      // Cap aciertos first, then fallos — never reduce a field below 0
+      // but don't steal from the other; just cap the sum at max
+      // We clamp only aciertos here since it's always the "last changed" in this path
+      // The real guard is in t1change/t1type which cap before storing
+    }
+  }
+
+  function t1autoCalc(changed) {
+    if (changed === 'blanco') return;
+    const other = changed === 'aciertos' ? 'fallos' : 'aciertos';
+    // Only auto-fill the other if it is still 0 (not manually set)
+    if (s1[other] === 0) {
+      const computed = s1.total - s1[changed] - s1.blanco;
+      if (computed >= 0) s1[other] = computed;
+    }
+    t1clamp();
+  }
+
+  function t1type(key,val) {
+    const n=parseInt(val,10); if(isNaN(n)||n<0) return;
+    if(key==='total') {
+      s1.total=Math.max(1,n);
+    } else {
+      const other = key==='aciertos'?'fallos':key==='fallos'?'aciertos':null;
+      const max = s1.total - s1.blanco - (other ? s1[other] : 0);
+      s1[key] = (key==='blanco') ? Math.min(n, s1.total - s1.aciertos - s1.fallos) : Math.min(n, Math.max(0, max));
+      if(!_wheelActive) t1autoCalc(key);
+    }
+    t1render();
+  }
+  function t1change(key,delta) {
+    const prev = s1[key];
+    s1[key]=Math.max(key==='total'?1:0, s1[key]+delta);
+    if(key!=='total') {
+      const other = key==='aciertos'?'fallos':key==='fallos'?'aciertos':null;
+      const max = s1.total - s1.blanco - (other ? s1[other] : 0);
+      if(key!=='blanco') s1[key] = Math.min(s1[key], Math.max(0, max));
+      else s1[key] = Math.min(s1[key], s1.total - s1.aciertos - s1.fallos);
+    }
+    t1render();
+  }
+  function t1reset() { s1.aciertos=0;s1.fallos=0;s1.blanco=0; t1render(); }
+
+  function t1render() {
+    document.getElementById('t1-aciertos').value=s1.aciertos;
+    document.getElementById('t1-fallos').value=s1.fallos;
+    document.getElementById('t1-blanco').value=s1.blanco;
+    document.getElementById('t1-total').value=s1.total;
+    t1renderCards();
+  }
+
+  function t1renderCards() {
+    const {aciertos,fallos,blanco,total,pen,escala}=s1;
+    const bruto=aciertos-fallos*pen;
+    const notaEscala=Math.max(0,total>0?(bruto/total)*escala:0);
+    const nota10=Math.max(0,total>0?(bruto/total)*10:0);
+    const nota5=Math.max(0,total>0?(bruto/total)*5:0);
+    const sinAsignar=Math.max(blanco, total-aciertos-fallos);
+
+    document.getElementById('t1-val-aciertos').textContent=aciertos;
+    document.getElementById('t1-sub-aciertos').textContent=`+${fmt(aciertos)} pts`;
+    document.getElementById('t1-val-fallos').textContent=fallos;
+    document.getElementById('t1-sub-fallos').textContent=`−${fmt(fallos*pen)} pts`;
+    document.getElementById('t1-val-blanco').textContent=sinAsignar;
+    document.getElementById('t1-sub-blanco').textContent=blanco>0?`mín. ${blanco} en blanco · sin penalización`:'preguntas libres · sin penalización';
+    document.getElementById('t1-val-resultado').textContent=fmt(bruto);
+    document.getElementById('t1-sub-total').textContent=total;
+    document.getElementById('t1-val-nota').textContent=fmt(notaEscala);
+    document.getElementById('t1-val-10').textContent=fmt(nota10);
+    document.getElementById('t1-val-5').textContent=fmt(nota5);
+    document.getElementById('t1-sub-escala').textContent=escala;
+    document.getElementById('t1-cut-escala-label').textContent=escala;
+
+    // Nota transformada (25 en el corte -> 50 en puntuación perfecta)
+    const trans = t1calcTransformada();
+    const transEl = document.getElementById('t1-val-trans');
+    const badgeEl = document.getElementById('t1-badge');
+    if (trans===null) {
+      transEl.textContent='—';
+      badgeEl.textContent='—'; badgeEl.style.background='transparent'; badgeEl.style.color='var(--text3)'; badgeEl.style.border='1px solid transparent';
+    } else {
+      transEl.textContent=fmt(trans);
+      setBadge(badgeEl, trans/50, trans);
+    }
+
+    setCutStatus(document.getElementById('t1-cut-bruto-st'),bruto,s1.cutBruto);
+    setCutStatus(document.getElementById('t1-cut-nota-st'),notaEscala,s1.cutNota);
+  }
+
+  /* ══════════ PESTAÑA 2 ══════════ */
+  const s2={
+    A:{aciertos:0,fallos:0,blanco:0,total:70,escala:50,cutBruto:41,cutNota:(41/70)*50},
+    B:{aciertos:0,fallos:0,blanco:0,total:15,escala:50,cutBruto:12.5,cutNota:(12.5/15)*50},
+    pen:1/4, cutTotal:null
+  };
+
+  /* Nota transformada: NT = 25 + (25/(NM-NC))*(ND-NC)
+     NM = nota máxima bruta de la parte (perfección = total preguntas)
+     NC = nota de corte bruta de la parte (editable en "Corte bruto")
+     ND = nota bruta obtenida
+     Resultado: 25 puntos en el corte -> 50 puntos en la puntuación perfecta */
+  function t2calcTransformada(part) {
+    const p = s2[part];
+    const bruto = p.aciertos - p.fallos * s2.pen;
+    const NC = p.cutBruto;
+    const NM = p.total;
+    if (NC === null || NC === undefined || isNaN(NC) || NM === NC) return null;
+    return 25 + (25 / (NM - NC)) * (bruto - NC);
+  }
+
+  function t2setPenalty(v) {
+    s2.pen=v;
+    document.getElementById('t2-pen-label').textContent=fmtFrac(v);
+    const age=Math.abs(v-1/3)<0.001;
+    document.getElementById('t2-btn-ss').classList.toggle('active',!age);
+    document.getElementById('t2-btn-age').classList.toggle('active',age);
+    // Ajustar total parte B según convocatoria
+    s2.B.total = age ? 20 : 15;
+    t2render();
+  }
+
+  function t2changeEscala(part, val) {
+    const n = parseFloat(val);
+    if (!isNaN(n) && n >= 1) { s2[part].escala = n; }
+    t2renderCards();
+  }
+
+  function t2syncCut(part,source,rawVal) {
+    const v=parseFloat(rawVal);
+    if(isNaN(v)||rawVal==='') {
+      s2[part].cutBruto=null; s2[part].cutNota=null;
+      document.getElementById(`t2${part}-cut-bruto`).value='';
+      document.getElementById(`t2${part}-cut-nota`).value='';
+    } else if(source==='bruto') {
+      s2[part].cutBruto=v;
+      s2[part].cutNota=s2[part].total>0?(v/s2[part].total)*s2[part].escala:0;
+      document.getElementById(`t2${part}-cut-nota`).value=fmt(s2[part].cutNota).replace(',','.');
+    } else {
+      s2[part].cutNota=v;
+      s2[part].cutBruto=s2[part].total>0?(v/s2[part].escala)*s2[part].total:0;
+      document.getElementById(`t2${part}-cut-bruto`).value=fmt(s2[part].cutBruto).replace(',','.');
+    }
+    t2renderCards();
+  }
+
+  function combSyncCut(rawVal) {
+    const v=parseFloat(rawVal);
+    s2.cutTotal = (isNaN(v)||rawVal==='')?null:v;
+    t2renderCards();
+  }
+
+  function t2clamp(part) {
+    // Clamping now handled inline in t2type/t2change
+  }
+
+  function t2autoCalc(part, changed) {
+    if (changed === 'blanco') return;
+    const p = s2[part];
+    const other = changed === 'aciertos' ? 'fallos' : 'aciertos';
+    if (p[other] === 0) {
+      const computed = p.total - p[changed] - p.blanco;
+      if (computed >= 0) p[other] = computed;
+    }
+  }
+
+  function t2type(part,key,val) {
+    const n=parseInt(val,10); if(isNaN(n)||n<0) return;
+    const p=s2[part];
+    if(key==='total') {
+      p.total=Math.max(1,n);
+    } else {
+      const other = key==='aciertos'?'fallos':key==='fallos'?'aciertos':null;
+      const max = p.total - p.blanco - (other ? p[other] : 0);
+      p[key] = (key==='blanco') ? Math.min(n, p.total - p.aciertos - p.fallos) : Math.min(n, Math.max(0, max));
+      if(!_wheelActive) t2autoCalc(part, key);
+    }
+    t2render();
+  }
+  function t2change(part,key,delta) {
+    const p=s2[part];
+    p[key]=Math.max(key==='total'?1:0, p[key]+delta);
+    if(key!=='total') {
+      const other = key==='aciertos'?'fallos':key==='fallos'?'aciertos':null;
+      const max = p.total - p.blanco - (other ? p[other] : 0);
+      if(key!=='blanco') p[key] = Math.min(p[key], Math.max(0, max));
+      else p[key] = Math.min(p[key], p.total - p.aciertos - p.fallos);
+    }
+    t2render();
+  }
+  function t2reset() {
+    ['A','B'].forEach(p=>{s2[p].aciertos=0;s2[p].fallos=0;s2[p].blanco=0;});
+    t2render();
+  }
+  function t2render() {
+    ['A','B'].forEach(p=>{
+      document.getElementById(`t2${p}-aciertos`).value=s2[p].aciertos;
+      document.getElementById(`t2${p}-fallos`).value=s2[p].fallos;
+      document.getElementById(`t2${p}-blanco`).value=s2[p].blanco;
+      document.getElementById(`t2${p}-total`).value=s2[p].total;
+    });
+    t2renderCards();
+  }
+  function t2renderCards() {
+    const pen=s2.pen;
+    ['A','B'].forEach(p=>{
+      const {aciertos,fallos,blanco,total,escala}=s2[p];
+      const bruto=aciertos-fallos*pen;
+      const notaEscala=Math.max(0,total>0?(bruto/total)*escala:0);
+      const nota10=Math.max(0,total>0?(bruto/total)*10:0);
+      const nota5=Math.max(0,total>0?(bruto/total)*5:0);
+      const sinAsignar=Math.max(blanco, total-aciertos-fallos);
+
+      document.getElementById(`t2${p}-val-aciertos`).textContent=aciertos;
+      document.getElementById(`t2${p}-sub-aciertos`).textContent=`+${fmt(aciertos)} pts`;
+      document.getElementById(`t2${p}-val-fallos`).textContent=fallos;
+      document.getElementById(`t2${p}-sub-fallos`).textContent=`−${fmt(fallos*pen)} pts`;
+      document.getElementById(`t2${p}-val-blanco`).textContent=sinAsignar;
+      document.getElementById(`t2${p}-sub-blanco`).textContent=blanco>0?`mín. ${blanco} en blanco · sin penalización`:'preguntas libres · sin penalización';
+      document.getElementById(`t2${p}-val-resultado`).textContent=fmt(bruto);
+      document.getElementById(`t2${p}-sub-total`).textContent=total;
+      document.getElementById(`t2${p}-val-nota`).textContent=fmt(notaEscala);
+      document.getElementById(`t2${p}-val-10`).textContent=fmt(nota10);
+      document.getElementById(`t2${p}-val-5`).textContent=fmt(nota5);
+      document.getElementById(`t2${p}-sub-escala`).textContent=escala;
+      document.getElementById(`t2${p}-cut-escala-label`).textContent=escala;
+      setBadge(document.getElementById(`t2${p}-badge`),total>0?bruto/total:0,bruto);
+      setCutStatus(document.getElementById(`t2${p}-cut-bruto-st`),bruto,s2[p].cutBruto);
+      setCutStatus(document.getElementById(`t2${p}-cut-nota-st`),notaEscala,s2[p].cutNota);
+    });
+
+    const notaA=Math.max(0,s2.A.total>0?(s2.A.aciertos-s2.A.fallos*pen)/s2.A.total*s2.A.escala:0);
+    const notaB=Math.max(0,s2.B.total>0?(s2.B.aciertos-s2.B.fallos*pen)/s2.B.total*s2.B.escala:0);
+    const tot=notaA+notaB;
+
+    document.getElementById('comb-A').textContent=fmt(notaA);
+    document.getElementById('comb-B').textContent=fmt(notaB);
+    document.getElementById('comb-total').textContent=fmt(tot);
+
+    // Referencia secundaria: cada parte sobre 5 (según su propio máximo de preguntas), total sobre 10
+    const brutoA=s2.A.aciertos-s2.A.fallos*pen;
+    const brutoB=s2.B.aciertos-s2.B.fallos*pen;
+    const refA5=Math.max(0,s2.A.total>0?(brutoA/s2.A.total)*5:0);
+    const refB5=Math.max(0,s2.B.total>0?(brutoB/s2.B.total)*5:0);
+    const refTotal10=refA5+refB5;
+    document.getElementById('comb-A-5').textContent=fmt(refA5);
+    document.getElementById('comb-B-5').textContent=fmt(refB5);
+    document.getElementById('comb-total-10').textContent=fmt(refTotal10);
+
+    // Nota transformada (25→50 por parte, corte = 25 puntos; suma = sobre 100)
+    const transA = t2calcTransformada('A');
+    const transB = t2calcTransformada('B');
+    const transTotal = (transA!==null && transB!==null) ? transA+transB : null;
+
+    const transEl = document.getElementById('comb-total-trans');
+    const badgeEl = document.getElementById('comb-total-badge');
+    if (transTotal===null) {
+      transEl.textContent='—';
+      badgeEl.textContent='—'; badgeEl.style.background='transparent'; badgeEl.style.color='var(--text3)'; badgeEl.style.border='1px solid transparent';
+    } else {
+      transEl.textContent=fmt(transTotal);
+      setBadge(badgeEl, transTotal/100, transTotal);
+    }
+
+    // Mirror cut scores from parts into combined cells
+    setCutStatus(document.getElementById('comb-cut-A-st'), notaA, s2.A.cutNota);
+    setCutStatus(document.getElementById('comb-cut-B-st'), notaB, s2.B.cutNota);
+
+    // Sum of part cut scores → auto-fill /100 cut field
+    const cutA = s2.A.cutNota;
+    const cutB = s2.B.cutNota;
+    if (cutA !== null && cutB !== null) {
+      const sumCut = cutA + cutB;
+      s2.cutTotal = sumCut;
+      document.getElementById('comb-cut').value = fmt(sumCut).replace(',','.');
+    } else if (cutA !== null || cutB !== null) {
+      // only one set — keep whatever was manually entered or null
+    }
+    setCutStatus(document.getElementById('comb-cut-st'), tot, s2.cutTotal);
+  }
+
+  /* ══════════════ PESTAÑA 3 · Nota del tribunal (multi-sección) ══════════════ */
+  let t3counter = 0;
+  let t3ids = [];
+
+  function fmtCut(n) {
+    if (n===null || n===undefined || isNaN(n)) return '—';
+    return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+  }
+
+  function t3sectionTemplate(id, removable) {
+    return `
+    <div class="section-block" id="t3-sec-${id}" style="margin-top:${id===1?'0':'22px'}; padding-top:${id===1?'0':'18px'}; border-top:${id===1?'none':'1px solid var(--border)'};">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div class="section-label" style="margin:0;">Sección ${id}</div>
+        ${removable ? `<button class="reset-btn" style="padding:3px 10px; font-size:0.58rem;" onclick="t3removeSection(${id})">Eliminar sección</button>` : ''}
+      </div>
+
+      <label style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:0.62rem; color:var(--text2); margin:10px 0;">
+        <input type="checkbox" id="t3-s${id}-owncut" onchange="t3toggleOwnCut(${id})"> Usar un corte propio para esta sección (en vez del corte global)
+      </label>
+
+      <div id="t3-s${id}-cutrow" class="grid" style="display:none; grid-template-columns:1fr 1fr; margin-bottom:12px;">
+        <div class="card c-teal">
+          <div class="card-label">Corte propio Parte A</div>
+          <input class="cut-input" id="t3-s${id}-cutA" type="number" step="0.01" placeholder="41" style="width:100%; height:30px; margin-top:6px;" oninput="t3update(${id})">
+        </div>
+        <div class="card c-teal">
+          <div class="card-label">Corte propio Parte B</div>
+          <input class="cut-input" id="t3-s${id}-cutB" type="number" step="0.01" placeholder="12.5" style="width:100%; height:30px; margin-top:6px;" oninput="t3update(${id})">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card c-blue">
+          <div class="card-label">Parte A</div>
+          <input class="cut-input" id="t3-s${id}-A-input" type="number" min="0" max="70" step="0.01" placeholder="0 – 70" style="width:100%; height:34px; font-size:1.2rem; margin-top:6px;" oninput="t3update(${id})">
+          <div class="card-sub">sobre 70 · corte <span id="t3-s${id}-cutA-label">41</span></div>
+          <div class="conv-note">ref. escala normal: <span id="t3-s${id}-A-10">0,00</span>/10 · <span id="t3-s${id}-A-5">0,00</span>/5</div>
+        </div>
+        <div class="card c-purple">
+          <div class="card-label">Parte B</div>
+          <input class="cut-input" id="t3-s${id}-B-input" type="number" min="0" max="15" step="0.01" placeholder="0 – 15" style="width:100%; height:34px; font-size:1.2rem; margin-top:6px;" oninput="t3update(${id})">
+          <div class="card-sub">sobre 15 · corte <span id="t3-s${id}-cutB-label">12,5</span></div>
+          <div class="conv-note">ref. escala normal: <span id="t3-s${id}-B-10">0,00</span>/10 · <span id="t3-s${id}-B-5">0,00</span>/5</div>
+        </div>
+      </div>
+
+      <div class="combined-box" style="margin-top:10px;">
+        <div class="cb-cell">
+          <div class="cb-label">Parte A transformada</div>
+          <div class="cb-value" id="t3-s${id}-A-trans">—</div>
+        </div>
+        <div class="cb-cell">
+          <div class="cb-label">Parte B transformada</div>
+          <div class="cb-value" id="t3-s${id}-B-trans">—</div>
+        </div>
+        <div class="cb-cell">
+          <div class="cb-label">Nota transformada / 100</div>
+          <div class="cb-value" id="t3-s${id}-total-trans" style="font-size:2rem;">—</div>
+          <div id="t3-s${id}-total-badge" class="nota-badge" style="background: transparent; color: var(--text3); border: 1px solid transparent;">—</div>
+          <div class="cb-sub" style="margin-top:7px;">Nota bruta: <span id="t3-s${id}-total-raw">0,00</span> / 85</div>
+          <div class="conv-note">ref.: <span id="t3-s${id}-total-10">0,00</span> /10</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function t3addSection() {
+    t3counter++;
+    const id = t3counter;
+    t3ids.push(id);
+    document.getElementById('t3-sections').insertAdjacentHTML('beforeend', t3sectionTemplate(id, id!==1));
+    t3update(id);
+  }
+
+  function t3removeSection(id) {
+    const el = document.getElementById(`t3-sec-${id}`);
+    if (el) el.remove();
+    t3ids = t3ids.filter(x => x !== id);
+  }
+
+  function t3toggleOwnCut(id) {
+    const checked = document.getElementById(`t3-s${id}-owncut`).checked;
+    document.getElementById(`t3-s${id}-cutrow`).style.display = checked ? 'grid' : 'none';
+    t3update(id);
+  }
+
+  function t3globalCutChange() {
+    t3ids.forEach(id => t3update(id));
+  }
+
+  function t3getGlobalCut(part) {
+    const v = parseFloat(document.getElementById(`t3-global-cut${part}`).value);
+    return isNaN(v) ? (part==='A'?41:12.5) : v;
+  }
+
+  function t3update(id) {
+    const aInput = document.getElementById(`t3-s${id}-A-input`).value;
+    const bInput = document.getElementById(`t3-s${id}-B-input`).value;
+    const aVal = aInput===''? null : parseFloat(aInput);
+    const bVal = bInput===''? null : parseFloat(bInput);
+    const aOk = aVal!==null && !isNaN(aVal);
+    const bOk = bVal!==null && !isNaN(bVal);
+
+    const useOwn = document.getElementById(`t3-s${id}-owncut`).checked;
+    let cutA, cutB;
+    if (useOwn) {
+      const caRaw = document.getElementById(`t3-s${id}-cutA`).value;
+      const cbRaw = document.getElementById(`t3-s${id}-cutB`).value;
+      cutA = caRaw==='' ? t3getGlobalCut('A') : parseFloat(caRaw);
+      cutB = cbRaw==='' ? t3getGlobalCut('B') : parseFloat(cbRaw);
+    } else {
+      cutA = t3getGlobalCut('A');
+      cutB = t3getGlobalCut('B');
+    }
+    if (isNaN(cutA)) cutA = t3getGlobalCut('A');
+    if (isNaN(cutB)) cutB = t3getGlobalCut('B');
+
+    document.getElementById(`t3-s${id}-cutA-label`).textContent = fmtCut(cutA);
+    document.getElementById(`t3-s${id}-cutB-label`).textContent = fmtCut(cutB);
+
+    const a10 = aOk ? Math.max(0,(aVal/70)*10) : 0;
+    const a5  = aOk ? Math.max(0,(aVal/70)*5)  : 0;
+    const b10 = bOk ? Math.max(0,(bVal/15)*10) : 0;
+    const b5  = bOk ? Math.max(0,(bVal/15)*5)  : 0;
+
+    document.getElementById(`t3-s${id}-A-10`).textContent = fmt(a10);
+    document.getElementById(`t3-s${id}-A-5`).textContent  = fmt(a5);
+    document.getElementById(`t3-s${id}-B-10`).textContent = fmt(b10);
+    document.getElementById(`t3-s${id}-B-5`).textContent  = fmt(b5);
+
+    const transA = (aOk && (70-cutA)!==0) ? 25+(25/(70-cutA))*(aVal-cutA) : null;
+    const transB = (bOk && (15-cutB)!==0) ? 25+(25/(15-cutB))*(bVal-cutB) : null;
+    document.getElementById(`t3-s${id}-A-trans`).textContent = transA!==null ? fmt(transA) : '—';
+    document.getElementById(`t3-s${id}-B-trans`).textContent = transB!==null ? fmt(transB) : '—';
+
+    const rawTotal = (aOk?aVal:0) + (bOk?bVal:0);
+    document.getElementById(`t3-s${id}-total-raw`).textContent = fmt(rawTotal);
+    document.getElementById(`t3-s${id}-total-10`).textContent = fmt(a5+b5);
+
+    const transTotal = (transA!==null && transB!==null) ? transA+transB : null;
+    const transEl = document.getElementById(`t3-s${id}-total-trans`);
+    const badgeEl = document.getElementById(`t3-s${id}-total-badge`);
+    if (transTotal===null) {
+      transEl.textContent='—';
+      badgeEl.textContent='—'; badgeEl.style.background='transparent'; badgeEl.style.color='var(--text3)'; badgeEl.style.border='1px solid transparent';
+    } else {
+      transEl.textContent=fmt(transTotal);
+      setBadge(badgeEl, transTotal/100, transTotal);
+    }
+  }
+
+  function t3reset() {
+    document.getElementById('t3-sections').innerHTML = '';
+    t3ids = [];
+    t3counter = 0;
+    document.getElementById('t3-global-cutA').value = 41;
+    document.getElementById('t3-global-cutB').value = 12.5;
+    t3addSection();
+  }
+
+  t1render();
+  t2render();
+
+  // Reflejar en pantalla las notas de corte iniciales (calculadas a partir del corte bruto)
+  document.getElementById('t2A-cut-nota').value = fmt(s2.A.cutNota).replace(',','.');
+  document.getElementById('t2B-cut-nota').value = fmt(s2.B.cutNota).replace(',','.');
+  t2renderCards();
+  t3addSection();
+
+  // Mousewheel on all counter inputs (including blank fields)
+  let _wheelActive = false;
+  document.querySelectorAll('.counter input').forEach(inp => {
+    inp.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1 : -1;
+      const cur = parseInt(this.value, 10) || 0;
+      const min = parseInt(this.min ?? '0', 10);
+      this.value = Math.max(min, cur + delta);
+      _wheelActive = true;
+      this.dispatchEvent(new Event('input', {bubbles: true}));
+      _wheelActive = false;
+    }, {passive: false});
+  });
+
+  // Mousewheel on escala input
+  const escalaEl = document.getElementById('t1-escala');
+  if (escalaEl) {
+    escalaEl.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1 : -1;
+      const cur = parseFloat(this.value) || 70;
+      this.value = Math.max(1, cur + delta);
+      this.dispatchEvent(new Event('input', {bubbles: true}));
+    }, {passive: false});
+  }
+
+  // Mousewheel on escala inputs (tab2)
+  ['t2A-escala','t2B-escala'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1 : -1;
+      const cur = parseFloat(this.value) || 50;
+      this.value = Math.max(1, cur + delta);
+      this.dispatchEvent(new Event('input', {bubbles: true}));
+    }, {passive: false});
+  });
+  const styleExtra = document.createElement('style');
+  styleExtra.textContent = '#t1-escala::-webkit-outer-spin-button,#t1-escala::-webkit-inner-spin-button,#t2A-escala::-webkit-outer-spin-button,#t2A-escala::-webkit-inner-spin-button,#t2B-escala::-webkit-outer-spin-button,#t2B-escala::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}#t1-escala,#t2A-escala,#t2B-escala{-moz-appearance:textfield;}';
+  document.head.appendChild(styleExtra);
+</script>
+
+
+</body></html>
