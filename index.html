@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-route="inicio" data-base="./">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -291,6 +291,12 @@ input.auto{background:var(--panel)}
 .trow.big{font-size:18px;font-weight:700;border-top:2px solid var(--ink)}
 .trow.big b{font-size:20px}
 .trow.mid span{color:var(--mute)}
+.jtot .trow.big{border-top:0}
+.jbox{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 8px;background:var(--panel)}
+.jbox[hidden]{display:none}
+.jbox h3{font-size:16px;margin:0 0 4px}
+.jbox .num{flex-wrap:wrap;font-size:15px}
+.jtot .trow.big b{font-size:18px}
 @media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow em{grid-column:1/-1}}
 .bleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .bleg span{display:inline-flex;align-items:center;gap:6px}
@@ -352,7 +358,7 @@ input.auto{background:var(--panel)}
 </head>
 <body>
 <nav class="ribbon" id="ribbon" hidden><button class="rhome" data-go="inicio">Inicio</button><div class="rtabs"><button data-go="plazos">Calculadora de plazos</button><button data-go="basica">Calculadora básica</button><button data-go="examen">Calculadora examen</button><button data-go="tribunal">Nota del tribunal</button></div></nav>
-<nav class="subribbon" id="subRibbon" hidden aria-label="Secciones de la calculadora de plazos"><span class="sublbl">Calculadora de plazos ›</span><button data-go="plazos">Plazos</button><button data-go="cotizacion">Periodos mínimos de cotización</button><button data-go="beneficios">Beneficios por hijos</button></nav>
+<nav class="subribbon" id="subRibbon" hidden aria-label="Secciones de la calculadora de plazos"><span class="sublbl">Calculadora de plazos ›</span><button data-go="plazos">Plazos</button><button data-go="plazos-cotizacion">Periodos mínimos de cotización</button><button data-go="plazos-beneficios">Beneficios por hijos</button></nav>
 
 <div id="vHome" class="band home" hidden>
   <h1>Calculadoras</h1>
@@ -490,6 +496,13 @@ input.auto{background:var(--panel)}
         <label class="f"><span>Nombre de la persona</span><input type="text" id="bName" placeholder="Por ejemplo, Ana García"></label>
         <label class="f"><span>Pensión que solicita</span><select id="bPens"><option value="jub">Jubilación</option><option value="ip">Incapacidad permanente</option><option value="ms">Muerte y supervivencia</option><option value="nac">Nacimiento y cuidado de menor</option></select></label>
         <label class="ck" style="align-self:end"><input type="checkbox" id="bMadre">Es la madre que dio a luz</label>
+      </div>
+      <div class="jbox" id="bJub">
+        <h3>Jubilación</h3>
+        <div class="row"><label class="f"><span>Fecha de nacimiento</span><input type="date" id="bBirth"></label><label class="f"><span>Rellenar con los valores de</span><select id="bJy"><option value="">Elegir año…</option></select></label></div>
+        <div class="row"><label class="f"><span>Edad ordinaria</span><span class="num"><input type="number" min="60" max="75" data-j="ea" style="width:76px"> años <input type="number" min="0" max="11" data-j="em" style="width:66px"> meses</span></label></div>
+        <div class="row"><label class="f"><span>Jubilación antes con carrera larga</span><span class="num">a los <input type="number" min="60" max="75" data-j="ra" style="width:76px"> años con <input type="number" min="0" max="60" data-j="ca" style="width:66px"> años y <input type="number" min="0" max="11" data-j="cm" style="width:66px"> meses cotizados</span></label></div>
+        <p class="small" style="margin:6px 0 0">Por defecto, 67 años, o 65 con 38 años y 6 meses cotizados (art. 205.1.a LGSS). Se cuentan años y meses completos.</p>
       </div>
       <div class="step"><h2 class="sch-t"><span class="sn">1</span>Hijos</h2><div id="bKids"></div><button class="btn" id="bAddKid">+ Añadir hijo</button></div>
       <div class="step"><h2 class="sch-t"><span class="sn">2</span>Fin del contrato, paro y vuelta al trabajo</h2><p class="small" style="margin:0 0 4px">Una fila por cada contrato que terminó. Si no cobró paro, marca «Sin paro».</p><div id="bInts"></div><button class="btn" id="bAddInt">+ Añadir fin de contrato</button></div>
@@ -1273,7 +1286,7 @@ const PMC=[
  {id:'nac',g:'Nacimiento y cuidado',name:'Nacimiento y cuidado de menor',short:'Menos de 21: no se exige · 21 a 25: 90 días en 7 años o 180 en la vida laboral · 26 o más: 180 en 7 años o 360',hc:'Inicio del descanso',birth:true,law:'Art. 178 LGSS. Si la madre biológica no llega al mínimo, puede tener el subsidio no contributivo por nacimiento.',fn:c=>{const a=ageAt(c.birth,c.hc);if(a<21)return{age:a,none:true,why:'Menos de 21 años: no se exige periodo mínimo.'};const s=a<26;return{age:a,or:true,why:(s?'De 21 a 25 años':'26 años o más')+': basta con cumplir una de las dos opciones.',list:[R('w','Días cotizados en los 7 años anteriores',s?90:180,win(c.hc,7)),R('g','Días cotizados en toda la vida laboral',s?180:360)]}}},
  {id:'cume',g:'Nacimiento y cuidado',name:'Cuidado de menores con cáncer u otra enfermedad grave',short:'Menos de 21: no se exige · 21 a 25: 90 días en 7 años · 26 o más: 180 días en 7 años',hc:'Inicio de la reducción de jornada',birth:true,law:'RD 1148/2011, art. 5.',fn:c=>{const a=ageAt(c.birth,c.hc);if(a<21)return{age:a,none:true,why:'Menos de 21 años: no se exige periodo mínimo.'};return{age:a,list:[R('w','Días cotizados en los 7 años anteriores',a<26?90:180,win(c.hc,7))]}}},
  {id:'rie',g:'Nacimiento y cuidado',name:'Riesgo durante el embarazo o la lactancia natural',short:'No se exige',hc:'Fecha de la suspensión',none:true,law:'Se protege como contingencia profesional.'},
- {id:'jub',g:'Jubilación',name:'Jubilación ordinaria',short:'15 años y 2 de ellos en los últimos 15',hc:'Fecha del hecho causante',law:'Art. 205 LGSS. No cuentan los días de pagas extraordinarias. Si se accede desde no alta, los 15 años se miran antes del cese de la obligación de cotizar.',fn:c=>({list:[R('g','Días cotizados en toda la vida laboral',15*Y),R('w','De ellos, en los 15 años anteriores',2*Y,win(c.hc,15))]})},
+ {id:'jub',g:'Jubilación',name:'Jubilación ordinaria',short:'15 años y 2 de ellos en los últimos 15',hc:'Fecha del hecho causante',law:'Art. 205 LGSS. No cuentan los días de pagas extraordinarias. Para la edad de jubilación (65 años con 38 años y 6 meses cotizados desde 2027) se toman años y meses completos, sin fracciones. Si se accede desde no alta, los 15 años se miran antes del cese de la obligación de cotizar.',fn:c=>({list:[R('g','Días cotizados en toda la vida laboral',15*Y),R('w','De ellos, en los 15 años anteriores',2*Y,win(c.hc,15))]})},
  {id:'jubv',g:'Jubilación',name:'Jubilación anticipada voluntaria',short:'35 años efectivos y 2 en los últimos 15',hc:'Fecha del hecho causante',law:'Art. 208 LGSS. Cotización efectiva: el servicio militar o la prestación social sustitutoria cuentan como máximo un año. Edad: hasta 2 años antes de la ordinaria.',fn:c=>({list:[R('g','Días de cotización efectiva',35*Y),R('w','De ellos, en los 15 años anteriores',2*Y,win(c.hc,15))]})},
  {id:'jubi',g:'Jubilación',name:'Jubilación anticipada involuntaria',short:'33 años efectivos y 2 en los últimos 15',hc:'Fecha del hecho causante',law:'Art. 207 LGSS. Mismo cómputo de cotización efectiva que la voluntaria. Edad: hasta 4 años antes de la ordinaria.',fn:c=>({list:[R('g','Días de cotización efectiva',33*Y),R('w','De ellos, en los 15 años anteriores',2*Y,win(c.hc,15))]})},
  {id:'viu',g:'Muerte y supervivencia',name:'Viudedad por enfermedad común (causante en alta o asimilada)',short:'500 días en los 5 años anteriores (o 15 años en total)',hc:'Fecha del fallecimiento',law:'Art. 219 LGSS. Si el causante era pensionista de jubilación o de incapacidad permanente, no se exige periodo mínimo.',fn:c=>({or:true,why:'Basta con cumplir una de las dos opciones.',list:[R('w','Días cotizados en los 5 años anteriores al fallecimiento',500,win(c.hc,5)),R('g','Días cotizados en toda la vida laboral',15*Y)]})},
@@ -1482,6 +1495,12 @@ const EXT={exh:'Excedencia por cuidado de hijo o menor',exf:'Excedencia por cuid
 const KEY='benef-v2';
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newPerson=n=>({id:uid(),name:n,pens:'jub',madre:true,kids:[{d:'',t:'parto',n:1,full:false}],ints:[],exc:[],cq:{y:'',m:'',d:''},work:[]});
+/* edad ordinaria y cotización para jubilarse a los 65 (DT 7.ª LGSS): [años, meses, años cotizados, meses] */
+const JT={2013:[65,1,35,3],2014:[65,2,35,6],2015:[65,3,35,9],2016:[65,4,36,0],2017:[65,5,36,3],2018:[65,6,36,6],2019:[65,8,36,9],2020:[65,10,37,0],2021:[66,0,37,3],2022:[66,2,37,6],2023:[66,4,37,9],2024:[66,6,38,0],2025:[66,8,38,3],2026:[66,10,38,3],2027:[67,0,38,6]};
+const jt=y=>JT[Math.min(Math.max(y,2013),2027)];
+const JDEF={ea:67,em:0,ra:65,ca:38,cm:6};
+const jv=p=>{const j=Object.assign({},JDEF,p.jub||{});Object.keys(JDEF).forEach(k=>{j[k]=j[k]===''||isNaN(+j[k])?JDEF[k]:+j[k]});return j};
+const ym=(y,m)=>(y?pl(y,'año','años'):'')+(y&&m?' y ':'')+(m||!y?pl(m,'mes','meses'):'');
 const ymd=d=>{const y=Math.floor(d/365),r=d-y*365,m=Math.floor(r/30),dd=r-m*30,a=[];if(y)a.push(pl(y,'año','años'));if(m)a.push(pl(m,'mes','meses'));if(dd||!a.length)a.push(pl(dd,'día','días'));return a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]};
 function workDays(p){const cq=p.cq||{},q=(+cq.y||0)*365+(+cq.m||0)*30+(+cq.d||0);const ps=(p.work||[]).filter(w=>w.from&&w.to&&w.to>=w.from).map(w=>[w.from,w.to]).sort((a,b)=>a[0]<b[0]?-1:1);const m=[];ps.forEach(r=>{const l=m[m.length-1];if(l&&K(add(P(l[1]),1))>=r[0]){if(r[1]>l[1])l[1]=r[1]}else m.push([r[0],r[1]])});const per=m.reduce((t,r)=>t+diff(P(r[0]),P(r[1]))+1,0);return{q,per,tot:q+per,merged:m}}
 let st=null;
@@ -1536,7 +1555,8 @@ function render(){
   const p=me();
   $('bPpl').innerHTML=st.people.map(q=>'<button class="pp" data-pp="'+q.id+'" aria-pressed="'+(q.id===p.id)+'">'+esc(q.name||'Sin nombre')+'</button>').join('')+'<button class="pp add" id="bNewP">+ Nueva persona</button>';
   if(document.activeElement!==$('bName'))$('bName').value=p.name||'';
-  $('bPens').value=p.pens;$('bMadre').checked=!!p.madre;
+  $('bPens').value=p.pens;$('bMadre').checked=!!p.madre;$('bJub').hidden=p.pens!=='jub';if(document.activeElement!==$('bBirth'))$('bBirth').value=p.birth||'';
+  const jj=Object.assign({},JDEF,p.jub||{});$('bJub').querySelectorAll('[data-j]').forEach(i=>{if(document.activeElement!==i)i.value=jj[i.dataset.j]});
   $('bKids').innerHTML=p.kids.map((k,i)=>'<div class="erow" data-i="'+i+'"><span class="kn">'+(i+1)+'</span><label class="f"><span>Nacimiento o adopción</span><input type="date" data-f="d" value="'+esc(k.d)+'"></label><label class="f"><span>Tipo</span><select data-f="t"><option value="parto"'+(k.t==='parto'?' selected':'')+'>Parto</option><option value="adop"'+(k.t!=='parto'?' selected':'')+'>Adopción o acogimiento</option></select></label>'+(k.t==='parto'?'<label class="f"><span>Hijos en el parto</span><input type="number" data-f="n" min="1" max="9" value="'+esc(k.n||1)+'" style="width:90px"></label><label class="ck"><input type="checkbox" data-f="full"'+(k.full?' checked':'')+'>Cotizó las 16 semanas del descanso</label>':'')+'<button class="x" data-rm="kids" data-i="'+i+'" aria-label="Quitar hijo">×</button></div>').join('')||'<p class="small">Sin hijos todavía.</p>';
   $('bInts').innerHTML=p.ints.map((it,i)=>{const z=intInfo(it);let msg='Pon al menos la fecha de fin del contrato.';if(z){msg=z.bad?'El fin del paro no puede ser anterior al fin del contrato.':z.badV?'La vuelta al trabajo tiene que ser posterior al fin '+(z.paro?'del paro':'del contrato')+'.':'Sin cotizar del '+sD(z.a)+' al '+sD(z.b)+(z.open?' (hoy; falta la vuelta)':'')+' · <b>'+pl(z.len,'día','días')+'</b>'+(z.paro?' · antes, '+pl(diff(z.fin,z.paro),'día','días')+' de paro':'')}
     return '<div class="erow" data-i="'+i+'"><span class="kn dk">'+(i+1)+'</span><label class="f"><span>Fin del contrato</span><input type="date" data-f="fin" value="'+esc(it.fin||'')+'"></label><label class="f"><span>Fin del paro</span><input type="date" data-f="paro" value="'+esc(it.nop?'':(it.paro||''))+'"'+(it.nop?' disabled':'')+'></label><label class="ck"><input type="checkbox" data-f="nop"'+(it.nop?' checked':'')+'>Sin paro</label><label class="f"><span>Vuelta al trabajo</span><input type="date" data-f="vuelta" value="'+esc(it.vuelta||'')+'"></label><button class="x" data-rm="ints" data-i="'+i+'" aria-label="Quitar">×</button><p class="small eres">'+msg+'</p></div>'}).join('')||'<p class="small">Sin fines de contrato todavía.</p>';
@@ -1553,7 +1573,18 @@ function renderRes(){
   h+='<div class="verdict '+(r.cuantia?'ok':'na')+'">'+esc(p.name||'Sin nombre')+': '+(r.cuantia?pl(r.cuantia,'día','días')+' más como cotizados':'sin días adicionales')+'<small>'+pl(r.pmc,'día cuenta','días cuentan')+' también para el periodo mínimo · pensión: '+esc(PENS[p.pens].toLowerCase())+'</small></div>';
   const ben=r.cuantia,tq=r.wk.tot,line=(a,b,c,cls)=>'<div class="trow'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b><em>'+c+'</em></div>';
   h+='<div class="tot">'+line('Tiempo cotizado escrito',pl(r.wk.q,'día','días'),r.wk.q?ymd(r.wk.q):'—')+line('Periodos trabajados',pl(r.wk.per,'día','días'),r.wk.per?ymd(r.wk.per):'—')+line('Beneficios por hijos',pl(ben,'día','días'),ben?ymd(ben):'—')+line('Total cotizado',pl(tq+ben,'día','días'),ymd(tq+ben),'big')+line('Total para el periodo mínimo',pl(tq+r.pmc,'día','días'),ymd(tq+r.pmc)+' · sin el art. 236','mid')+'</div>';
-  if(p.pens==='jub'){const pm=tq+r.pmc,need=15*365;h+='<div class="pv-in" style="margin:0 0 14px"><span class="small" style="margin:0">Jubilación ordinaria (15 años)</span><span class="prog"><i class="'+(pm>=need?'ok':'')+'" style="width:'+Math.min(100,pm/need*100)+'%"></i></span><span class="pst '+(pm>=need?'ok':'ko')+'">'+(pm>=need?'Cumple':'Faltan '+ymd(need-pm))+'</span></div>'}
+  if(p.pens==='jub'){
+    const all=tq+ben,mo=Math.floor(all/365)*12+Math.floor((all%365)/30),Yc=Math.floor(mo/12),Mc=mo%12,drop=all-(Yc*365+Mc*30);
+    h=h.replace('</div><div class="bcards">','</div><div class="bcards">');
+    let jb='<div class="tot jtot">'+line('Para la jubilación cuentan',ym(Yc,Mc),'años y meses completos'+(drop?' · se descartan '+pl(drop,'día','días'):'')+' · sin pagas extra','big');
+    const J=jv(p),needJ=J.ca*12+J.cm;
+    if(p.birth){const b=P(p.birth);let txt,sub;
+      if(mo>=needJ){txt=pl(J.ra,'año','años')+' de edad: '+sD(addY(b,J.ra));sub='Tiene '+ym(Yc,Mc)+' cotizados y se piden '+ym(J.ca,J.cm)}
+      else{txt=ym(J.ea,J.em)+' de edad: '+sD(addMo(addY(b,J.ea),J.em));sub='Para jubilarse a los '+J.ra+' harían falta '+ym(J.ca,J.cm)+' cotizados; ahora tiene '+ym(Yc,Mc)+' (faltan '+ym(Math.floor((needJ-mo)/12),(needJ-mo)%12)+')'}
+      jb+=line('Edad de jubilación',txt,sub+', con la cotización que hay ahora')}
+    else jb+='<p class="small" style="margin:6px 0">Pon la fecha de nacimiento para calcular la edad de jubilación.</p>';
+    h+=jb+'</div>';
+    const pm=tq+r.pmc,need=15*365;h+='<div class="pv-in" style="margin:0 0 14px"><span class="small" style="margin:0">Jubilación ordinaria (15 años)</span><span class="prog"><i class="'+(pm>=need?'ok':'')+'" style="width:'+Math.min(100,pm/need*100)+'%"></i></span><span class="pst '+(pm>=need?'ok':'ko')+'">'+(pm>=need?'Cumple':'Faltan '+ymd(need-pm))+'</span></div>'}
   h+='<div class="bcards">'+card('Días por parto','Art. 235',r.ok235?r.c235:0,r.ok235,!p.madre?'Solo para la madre que dio a luz.':!r.ok235?'Solo en jubilación e incapacidad permanente.':'112 días por parto y 14 más por cada hijo a partir del segundo en partos múltiples, salvo que cotizara todo el descanso.',true)+card('Cuidado de hijos','Art. 236',r.c236,true,'Si el contrato o el paro terminan entre 9 meses antes del parto (3 antes de la adopción) y el final del sexto año, cuenta el tiempo sin cotizar hasta la vuelta al trabajo: hasta 270 días por hijo.'+(r.cap?' Recortado por el tope de 5 años.':''),false)+card('Excedencias','Art. 237',r.ok237?r.c237h+r.c237f:0,r.ok237,'Hasta 3 años de excedencia por cuidado de cada hijo y los 3 primeros por cuidado de familiares cuentan como cotización efectiva.',true)+'</div>';
   h+=timeline(p,r);
   if(r.cap)h+='<p class="small">Tope del art. 236.2: los periodos de los arts. 236 y 237.1 no pueden superar 5 años en total.</p>';
@@ -1570,6 +1601,10 @@ $('bName').addEventListener('input',e=>{me().name=e.target.value;me().ex=false;s
 $('bDelP').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{b.dataset.sure='';b.textContent='Borrar esta persona'},3000);return}b.dataset.sure='';b.textContent='Borrar esta persona';st.people=st.people.filter(q=>q.id!==st.cur);if(!st.people.length)st.people.push(newPerson('Persona 1'));st.cur=st.people[0].id;save();render()});
 $('bPens').addEventListener('change',e=>{me().pens=e.target.value;touch()});
 $('bMadre').addEventListener('change',e=>{me().madre=e.target.checked;touch()});
+$('bBirth').addEventListener('change',e=>{me().birth=e.target.value;touch()});
+$('bJy').innerHTML='<option value="">Elegir año…</option>'+Object.keys(JT).reverse().map(y=>'<option value="'+y+'">'+(y==='2027'?'2027 en adelante':y)+': '+JT[y][0]+' años'+(JT[y][1]?' y '+JT[y][1]+' meses':'')+' · 65 con '+JT[y][2]+' años'+(JT[y][3]?' y '+JT[y][3]+' meses':'')+'</option>').join('');
+$('bJy').addEventListener('change',e=>{const t=JT[e.target.value];if(!t)return;if(document.activeElement&&document.activeElement!==e.target)document.activeElement.blur();me().jub={ea:t[0],em:t[1],ra:65,ca:t[2],cm:t[3]};e.target.value='';touch()});
+$('bJub').addEventListener('input',e=>{const i=e.target.closest('[data-j]');if(!i)return;const p=me();p.jub=Object.assign({},JDEF,p.jub||{});p.jub[i.dataset.j]=i.value;p.ex=false;save();renderRes()});
 $('bAddKid').addEventListener('click',()=>{me().kids.push({d:'',t:'parto',n:1,full:false});touch()});
 $('bAddInt').addEventListener('click',()=>{me().ints.push({fin:'',paro:'',nop:false,vuelta:''});touch()});
 $('bAddExc').addEventListener('click',()=>{me().exc.push({from:'',to:'',t:'exh'});touch()});
@@ -2182,30 +2217,46 @@ window.renderBenef=render;
 </script>
 <script>
 {
-/* ===== rutas: inicio y subpáginas ===== */
+/* ===== rutas: inicio y subpáginas =====
+   En GitHub Pages cada calculadora es una carpeta: /plazos/, /plazos/cotizacion/, /plazos/beneficios/, /basica/, /examen/, /tribunal/.
+   En cualquier otro sitio (archivo local, vista previa) se usan anclas: #plazos, #plazos-cotizacion, #plazos-beneficios… */
 const $=id=>document.getElementById(id);
-const R={inicio:'vHome',plazos:'pgPlazos',cotizacion:'pgPlazos',beneficios:'pgPlazos',basica:'tab1',examen:'tab2',tribunal:'tab3'};
-const MAIN={cotizacion:'plazos',beneficios:'plazos'};
-$('hp1').innerHTML='oowcccccwwccfccwwcccvwwoooo'.split('').slice(0,28).map(c=>'<i class="'+c+'"></i>').join('');
+const R={inicio:'vHome',plazos:'pgPlazos','plazos-cotizacion':'pgPlazos','plazos-beneficios':'pgPlazos',basica:'tab1',examen:'tab2',tribunal:'tab3'};
+const PATHS={inicio:'',plazos:'plazos/','plazos-cotizacion':'plazos/cotizacion/','plazos-beneficios':'plazos/beneficios/',basica:'basica/',examen:'examen/',tribunal:'tribunal/'};
+const OLD={pmc:'plazos-cotizacion',cotizacion:'plazos-cotizacion',beneficios:'plazos-beneficios'};
+const GH=/github\.io$/i.test(location.hostname);
+const PAGE=document.documentElement.dataset.route||'inicio',BASE=document.documentElement.dataset.base||'./';
+$('hp1').innerHTML='oowcccccwwccfccwwcccvwwoooo'.split('').map(c=>'<i class="'+c+'"></i>').join('');
+const norm=r=>{r=OLD[r]||r;return R[r]?r:'inicio'};
 let last='';
 function go(r){
-  r=r||'inicio';if(r==='pmc')r='cotizacion';if(!R[r])r='inicio';
+  r=norm(r);
   ['vHome','pgPlazos','tab1','tab2','tab3'].forEach(id=>$(id).hidden=id!==R[r]);
   $('ribbon').hidden=r==='inicio';$('subRibbon').hidden=R[r]!=='pgPlazos';
-  const m=MAIN[r]||r;
+  const m=r.startsWith('plazos')?'plazos':r;
   document.querySelectorAll('#ribbon .rtabs [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===m));
   if(R[r]==='pgPlazos'){
-    $('vPlazos').hidden=r!=='plazos';$('vPmc').hidden=r!=='cotizacion';$('vBen').hidden=r!=='beneficios';
+    $('vPlazos').hidden=r!=='plazos';$('vPmc').hidden=r!=='plazos-cotizacion';$('vBen').hidden=r!=='plazos-beneficios';
     document.querySelectorAll('#subRibbon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===r));
-    if(r==='cotizacion'&&window.renderPmc)window.renderPmc();
-    if(r==='beneficios'&&window.renderBenef)window.renderBenef();
+    if(r==='plazos-cotizacion'&&window.renderPmc)window.renderPmc();
+    if(r==='plazos-beneficios'&&window.renderBenef)window.renderBenef();
   }
   if(last&&last!==r)window.scrollTo(0,0);
   last=r;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const r=b.dataset.go;try{if(location.hash!=='#'+r)location.hash=r}catch(err){}go(r)});
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-go(location.hash.slice(1));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;const r=norm(b.dataset.go);
+  if(GH){if(r!==PAGE)location.href=BASE+PATHS[r];return}
+  try{if(location.hash!=='#'+r)location.hash=r}catch(err){}go(r);
+});
+if(GH){
+  const h=location.hash.slice(1);
+  if(h&&R[OLD[h]||h]&&norm(h)!==PAGE)location.replace(BASE+PATHS[norm(h)]);
+  else go(PAGE);
+}else{
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  go(location.hash.slice(1)||PAGE);
+}
 }
 </script>
 </body>
