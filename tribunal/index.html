@@ -503,7 +503,7 @@ input.auto{background:var(--panel)}
       <div class="ppl" id="bPpl"></div>
       <div class="pin">
         <label class="f"><span>Nombre de la persona</span><input type="text" id="bName" placeholder="Por ejemplo, Ana García"></label>
-        <label class="f"><span>Pensión que solicita</span><select id="bPens"><option value="jub">Jubilación</option><option value="ip">Incapacidad permanente</option><option value="ms">Muerte y supervivencia</option><option value="nac">Nacimiento y cuidado de menor</option></select></label>
+        <label class="f"><span>Pensión que solicita</span><select id="bPens"><option value="ben">Solo calcular los periodos de beneficio</option><option value="jub">Jubilación</option><option value="ip">Incapacidad permanente</option><option value="ms">Muerte y supervivencia</option><option value="nac">Nacimiento y cuidado de menor</option></select></label>
         <label class="ck" style="align-self:end"><input type="checkbox" id="bMadre">Es la madre que dio a luz</label>
       </div>
       <div class="jbox" id="bJub">
@@ -1502,11 +1502,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sD=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
 const nf=n=>n.toLocaleString('es-ES');
 const pl=(n,s,p)=>nf(n)+' '+(n===1?s:p);
-const PENS={jub:'Jubilación',ip:'Incapacidad permanente',ms:'Muerte y supervivencia',nac:'Nacimiento y cuidado de menor'};
+const PENS={ben:'Solo periodos de beneficio',jub:'Jubilación',ip:'Incapacidad permanente',ms:'Muerte y supervivencia',nac:'Nacimiento y cuidado de menor'};
 const EXT={exh:'Excedencia por cuidado de hijo o menor',exf:'Excedencia por cuidado de un familiar'};
 const KEY='benef-v2';
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-const newPerson=n=>({id:uid(),name:n,pens:'jub',madre:true,kids:[{d:'',t:'parto',n:1,full:false}],ints:[],exc:[],cq:{y:'',m:'',d:''},work:[]});
+const newPerson=n=>({id:uid(),name:n,pens:'ben',madre:true,kids:[{d:'',t:'parto',n:1,full:false}],ints:[],exc:[],cq:{y:'',m:'',d:''},work:[]});
 /* edad ordinaria y cotización para jubilarse a los 65 (DT 7.ª LGSS): [años, meses, años cotizados, meses] */
 const JT={2013:[65,1,35,3],2014:[65,2,35,6],2015:[65,3,35,9],2016:[65,4,36,0],2017:[65,5,36,3],2018:[65,6,36,6],2019:[65,8,36,9],2020:[65,10,37,0],2021:[66,0,37,3],2022:[66,2,37,6],2023:[66,4,37,9],2024:[66,6,38,0],2025:[66,8,38,3],2026:[66,10,38,3],2027:[67,0,38,6]};
 const jt=y=>JT[Math.min(Math.max(y,2013),2027)];
@@ -1517,7 +1517,7 @@ const ymd=d=>{const y=Math.floor(d/365),r=d-y*365,m=Math.floor(r/30),dd=r-m*30,a
 function workDays(p){const cq=p.cq||{},q=(+cq.y||0)*365+(+cq.m||0)*30+(+cq.d||0);const ps=(p.work||[]).filter(w=>w.from&&w.to&&w.to>=w.from).map(w=>[w.from,w.to]).sort((a,b)=>a[0]<b[0]?-1:1);const m=[];ps.forEach(r=>{const l=m[m.length-1];if(l&&K(add(P(l[1]),1))>=r[0]){if(r[1]>l[1])l[1]=r[1]}else m.push([r[0],r[1]])});const per=m.reduce((t,r)=>t+diff(P(r[0]),P(r[1]))+1,0);return{q,per,tot:q+per,merged:m}}
 let st=null;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!st||!st.people||!st.people.length){const ex={id:uid(),name:'Ejemplo',ex:true,pens:'jub',madre:true,kids:[{d:'2010-05-14',t:'parto',n:1,full:false}],ints:[{fin:'2010-02-28',paro:'2010-08-31',nop:false,vuelta:'2011-05-02'}],exc:[{from:'2013-01-01',to:'2014-12-31',t:'exh'}]};st={cur:ex.id,people:[ex]}}
+if(!st||!st.people||!st.people.length){const ex={id:uid(),name:'Ejemplo',ex:true,pens:'ben',madre:true,kids:[{d:'2010-05-14',t:'parto',n:1,full:false}],ints:[{fin:'2010-02-28',paro:'2010-08-31',nop:false,vuelta:'2011-05-02'}],exc:[{from:'2013-01-01',to:'2014-12-31',t:'exh'}]};st={cur:ex.id,people:[ex]}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const me=()=>st.people.find(p=>p.id===st.cur)||st.people[0];
 const touch=()=>{me().ex=false;save();render()};
@@ -1532,13 +1532,13 @@ function intInfo(it){
 function calc(p){
   const kids=p.kids.filter(k=>k.d).map(k=>({...k,date:P(k.d)})).sort((a,b)=>a.date-b.date);
   const ints=p.ints.map((it,i)=>({i,it,z:intInfo(it)})).filter(x=>x.z&&x.z.len>0);
-  const ok235=p.madre&&(p.pens==='jub'||p.pens==='ip');let c235=0;
+  const ok235=p.madre&&(p.pens==='ben'||p.pens==='jub'||p.pens==='ip');let c235=0;
   kids.forEach(k=>{if(k.t==='parto'&&!k.full&&ok235)c235+=112+14*Math.max(0,(+k.n||1)-1)});
   const used=new Map(),r236=[];let c236=0;
   kids.forEach((k,ki)=>{const wa=k.t==='parto'?addMo(k.date,-9):addMo(k.date,-3),wb=addY(k.date,6);let got=0;const hits=[];
     ints.filter(x=>x.z.cause>=wa&&x.z.cause<=wb).forEach(x=>{const left=x.z.len-(used.get(x.i)||0),take=Math.max(0,Math.min(left,270-got));if(take>0){used.set(x.i,(used.get(x.i)||0)+take);got+=take;hits.push({x,take})}});
     r236.push({k,ki,wa,wb,got,hits});c236+=got});
-  const ok237=['jub','ip','ms','nac'].includes(p.pens);let c237h=0,c237f=0;const r237=[];
+  const ok237=['ben','jub','ip','ms','nac'].includes(p.pens);let c237h=0,c237f=0;const r237=[];
   p.exc.filter(e=>e.from&&e.to&&e.to>=e.from).forEach(e=>{const a=P(e.from),b=P(e.to),capEnd=add(addY(a,3),-1),cEnd=b<capEnd?b:capEnd,d=diff(a,cEnd)+1;r237.push({e,a,b,cEnd,d});if(e.t==='exh')c237h+=d;else c237f+=d});
   let cap=false;if(c236+c237h>1825){cap=true;c236=Math.max(0,1825-c237h)}
   const pmc=(ok235?c235:0)+(ok237?c237h+c237f:0);
@@ -1582,7 +1582,7 @@ function renderRes(){
   $('bCqTxt').textContent=r.wk.q?'= '+pl(r.wk.q,'día','días'):'';
   const card=(t,art,d,ok,txt,pmc)=>'<div class="bcard'+(ok?'':' off')+'"><p class="small" style="margin:0">'+art+'</p><h3>'+t+'</h3><div class="need">'+pl(d,'día','días')+'</div><p class="small">'+txt+'</p><span class="pchip" style="margin:6px 0 0">'+(pmc?'Cuenta para el periodo mínimo':'No cuenta para el periodo mínimo')+'</span></div>';
   let h=(p.ex?'<p class="small" style="margin:0 0 8px">Esta persona es un ejemplo: cámbiala o crea una nueva.</p>':'');
-  h+='<div class="verdict '+(r.cuantia?'ok':'na')+'">'+esc(p.name||'Sin nombre')+': '+(r.cuantia?pl(r.cuantia,'día','días')+' más como cotizados':'sin días adicionales')+'<small>'+pl(r.pmc,'día cuenta','días cuentan')+' también para el periodo mínimo · pensión: '+esc(PENS[p.pens].toLowerCase())+'</small></div>';
+  h+='<div class="verdict '+(r.cuantia?'ok':'na')+'">'+esc(p.name||'Sin nombre')+': '+(r.cuantia?pl(r.cuantia,'día','días')+' más como cotizados':'sin días adicionales')+'<small>'+pl(r.pmc,'día cuenta','días cuentan')+' también para el periodo mínimo · '+(p.pens==='ben'?'sin elegir pensión: los días por parto (art. 235) solo valen para jubilación e incapacidad permanente':'pensión: '+esc(PENS[p.pens].toLowerCase()))+'</small></div>';
   const ben=r.cuantia,tq=r.wk.tot,line=(a,b,c,cls)=>'<div class="trow'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b><em>'+c+'</em></div>';
   h+='<div class="tot">'+line('Tiempo cotizado escrito',pl(r.wk.q,'día','días'),r.wk.q?ymd(r.wk.q):'—')+line('Periodos trabajados',pl(r.wk.per,'día','días'),r.wk.per?ymd(r.wk.per):'—')+line('Beneficios por hijos',pl(ben,'día','días'),ben?ymd(ben):'—')+line('Total cotizado',pl(tq+ben,'día','días'),ymd(tq+ben),'big')+line('Total para el periodo mínimo',pl(tq+r.pmc,'día','días'),ymd(tq+r.pmc)+' · sin el art. 236','mid')+'</div>';
   if(p.pens==='jub'){
