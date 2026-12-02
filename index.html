@@ -181,6 +181,13 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:10px}
 .ribbon button[aria-current=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .ribbon .rhome{font-weight:800;color:var(--ink);padding-left:0;margin-right:10px;letter-spacing:-.01em}
 .rtabs{display:flex}
+.subribbon{display:flex;align-items:center;gap:2px;padding:6px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.subribbon[hidden]{display:none}
+.sublbl{font-size:13px;color:var(--mute);margin-right:8px;white-space:nowrap}
+.subribbon button{font:inherit;font-size:14px;background:none;border:0;border-radius:7px;color:var(--mute);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.subribbon button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.subribbon button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+@media(max-width:600px){.sublbl{display:none}}
 .home{padding-top:44px;padding-bottom:64px}
 .home h1{font-size:clamp(36px,5vw,52px);margin-bottom:10px}
 .lead{color:var(--mute);margin:0 0 28px;max-width:62ch;font-size:17px}
@@ -258,6 +265,35 @@ input.auto{background:var(--panel)}
 .bt i.kid em{font-style:normal;font-size:13px;font-weight:700}
 .bax{position:relative;height:20px}
 .bax span{position:absolute;font-size:13px;color:var(--mute);transform:translateX(-50%)}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pp{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pp:hover{background:var(--panel)}
+.pp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.pp.add{border-style:dashed;color:var(--mute)}
+.step{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:8px}
+.step .sch-t{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sn{width:26px;height:26px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.erow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;padding:10px 0;border-bottom:1px dashed var(--line);margin-bottom:6px}
+.erow .f input[type=date]{min-width:150px}
+.erow .ck{min-height:44px}
+.erow .x{align-self:center}
+.erow .kn{align-self:center}
+.kn.dk{background:var(--ink);color:var(--bg)}.kn.ex{background:var(--judI)}
+.eres{flex-basis:100%;margin:0}
+.bt b.paro{background:var(--jud)}
+.bt i.kid.fin{background:var(--ink)}.bt i.kid.vu{background:var(--cntI)}
+.kn.wk{background:var(--cntI)}
+.tot{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:0 0 14px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr);gap:4px 14px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.trow:first-child{border-top:0}
+.trow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.trow em{font-style:normal;color:var(--mute);font-size:14px}
+.trow.big{font-size:18px;font-weight:700;border-top:2px solid var(--ink)}
+.trow.big b{font-size:20px}
+.trow.mid span{color:var(--mute)}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow em{grid-column:1/-1}}
+.bleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.bleg span{display:inline-flex;align-items:center;gap:6px}
 .sw.int{background:var(--wkI)}.sw.exh,.sw.exf{background:var(--judI)}
 @media(max-width:600px){.bl{grid-template-columns:86px minmax(0,1fr)}}
 /* ===== calculadoras de examen ===== */
@@ -316,6 +352,7 @@ input.auto{background:var(--panel)}
 </head>
 <body>
 <nav class="ribbon" id="ribbon" hidden><button class="rhome" data-go="inicio">Inicio</button><div class="rtabs"><button data-go="plazos">Calculadora de plazos</button><button data-go="basica">Calculadora básica</button><button data-go="examen">Calculadora examen</button><button data-go="tribunal">Nota del tribunal</button></div></nav>
+<nav class="subribbon" id="subRibbon" hidden aria-label="Secciones de la calculadora de plazos"><span class="sublbl">Calculadora de plazos ›</span><button data-go="plazos">Plazos</button><button data-go="cotizacion">Periodos mínimos de cotización</button><button data-go="beneficios">Beneficios por hijos</button></nav>
 
 <div id="vHome" class="band home" hidden>
   <h1>Calculadoras</h1>
@@ -331,7 +368,6 @@ input.auto{background:var(--panel)}
 <div id="pgPlazos" hidden>
 <div class="band top">
   <h1>Calculadora de plazos</h1>
-  <div class="seg tabs" id="tabs"><button data-go="plazos">Plazos</button><button data-go="cotizacion">Periodos mínimos de cotización</button><button data-go="beneficios">Beneficios por hijos</button></div>
 </div>
 <div id="vPlazos">
 <header class="band head">
@@ -449,17 +485,21 @@ input.auto{background:var(--panel)}
 <div id="vBen" hidden>
   <div class="band pmc">
     <section>
+      <div class="ppl" id="bPpl"></div>
       <div class="pin">
-        <label class="f"><span>Pensión que se solicita</span><select id="bPens"><option value="jub">Jubilación</option><option value="ip">Incapacidad permanente</option><option value="ms">Muerte y supervivencia</option><option value="nac">Nacimiento y cuidado de menor</option></select></label>
-        <label class="ck" style="align-self:end"><input type="checkbox" id="bMadre">La solicitante es la madre que dio a luz</label>
+        <label class="f"><span>Nombre de la persona</span><input type="text" id="bName" placeholder="Por ejemplo, Ana García"></label>
+        <label class="f"><span>Pensión que solicita</span><select id="bPens"><option value="jub">Jubilación</option><option value="ip">Incapacidad permanente</option><option value="ms">Muerte y supervivencia</option><option value="nac">Nacimiento y cuidado de menor</option></select></label>
+        <label class="ck" style="align-self:end"><input type="checkbox" id="bMadre">Es la madre que dio a luz</label>
       </div>
-      <h2 class="sch-t">Hijos</h2>
-      <div id="bKids"></div>
-      <button class="btn" id="bAddKid" style="margin:6px 0 20px">+ Añadir hijo</button>
-      <h2 class="sch-t">Interrupciones y excedencias</h2>
-      <p class="small" style="margin:0">Interrupciones de la cotización por fin del contrato o del paro (art. 236) y excedencias por cuidado de hijos o familiares (art. 237).</p>
-      <div class="row"><input type="date" id="bF" aria-label="Desde"><input type="date" id="bT" aria-label="Hasta"><select id="bTy" style="flex:1 1 220px"><option value="int">Interrupción (fin del contrato o del paro)</option><option value="exh">Excedencia por cuidado de hijo</option><option value="exf">Excedencia por cuidado de familiar</option></select><button class="btn pri" id="bAddPer">Añadir</button></div>
-      <ul class="list" id="bPer" style="max-height:none"></ul>
+      <div class="step"><h2 class="sch-t"><span class="sn">1</span>Hijos</h2><div id="bKids"></div><button class="btn" id="bAddKid">+ Añadir hijo</button></div>
+      <div class="step"><h2 class="sch-t"><span class="sn">2</span>Fin del contrato, paro y vuelta al trabajo</h2><p class="small" style="margin:0 0 4px">Una fila por cada contrato que terminó. Si no cobró paro, marca «Sin paro».</p><div id="bInts"></div><button class="btn" id="bAddInt">+ Añadir fin de contrato</button></div>
+      <div class="step"><h2 class="sch-t"><span class="sn">3</span>Excedencias</h2><div id="bExc"></div><button class="btn" id="bAddExc">+ Añadir excedencia</button></div>
+      <div class="step"><h2 class="sch-t"><span class="sn">4</span>Tiempo cotizado</h2><p class="small" style="margin:0 0 8px">Para ver el total. Escribe una cantidad, añade periodos con fechas o las dos cosas: se suman.</p>
+        <div class="row" id="bCq" style="margin:0 0 6px"><label class="f"><span>Años</span><input type="number" min="0" data-cq="y" style="width:90px"></label><label class="f"><span>Meses</span><input type="number" min="0" data-cq="m" style="width:90px"></label><label class="f"><span>Días</span><input type="number" min="0" data-cq="d" style="width:90px"></label><span class="small" id="bCqTxt" style="align-self:center;margin:18px 0 0"></span></div>
+        <div id="bWork"></div>
+        <div class="row"><button class="btn" id="bAddWork">+ Añadir periodo trabajado</button><button class="btn" id="bWorkMap">Traer los periodos del mapa</button></div>
+      </div>
+      <button class="btn" id="bDelP" style="margin-top:18px">Borrar esta persona</button>
     </section>
     <aside id="bRes"></aside>
   </div>
@@ -1432,83 +1472,117 @@ const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
 const addY=(d,n)=>new Date(d.getFullYear()+n,d.getMonth(),d.getDate(),12);
 const addMo=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,d.getDate(),12);
 const diff=(a,b)=>Math.round((b-a)/864e5);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate(),12)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sD=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
 const nf=n=>n.toLocaleString('es-ES');
 const pl=(n,s,p)=>nf(n)+' '+(n===1?s:p);
 const PENS={jub:'Jubilación',ip:'Incapacidad permanente',ms:'Muerte y supervivencia',nac:'Nacimiento y cuidado de menor'};
-const PT={int:'Interrupción de la cotización (fin del contrato o del paro)',exh:'Excedencia por cuidado de hijo o menor',exf:'Excedencia por cuidado de un familiar'};
-const KEY='benef-v1';
-let bs={ex:true,pens:'jub',madre:true,kids:[{d:'2010-05-14',t:'parto',n:1,full:false}],per:[{from:'2010-09-01',to:'2011-04-30',t:'int'},{from:'2013-01-01',to:'2014-12-31',t:'exh'}]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)bs=s}catch(e){}
-const save=()=>{bs.ex=false;try{localStorage.setItem(KEY,JSON.stringify(bs))}catch(e){}};
+const EXT={exh:'Excedencia por cuidado de hijo o menor',exf:'Excedencia por cuidado de un familiar'};
+const KEY='benef-v2';
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const newPerson=n=>({id:uid(),name:n,pens:'jub',madre:true,kids:[{d:'',t:'parto',n:1,full:false}],ints:[],exc:[],cq:{y:'',m:'',d:''},work:[]});
+const ymd=d=>{const y=Math.floor(d/365),r=d-y*365,m=Math.floor(r/30),dd=r-m*30,a=[];if(y)a.push(pl(y,'año','años'));if(m)a.push(pl(m,'mes','meses'));if(dd||!a.length)a.push(pl(dd,'día','días'));return a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]};
+function workDays(p){const cq=p.cq||{},q=(+cq.y||0)*365+(+cq.m||0)*30+(+cq.d||0);const ps=(p.work||[]).filter(w=>w.from&&w.to&&w.to>=w.from).map(w=>[w.from,w.to]).sort((a,b)=>a[0]<b[0]?-1:1);const m=[];ps.forEach(r=>{const l=m[m.length-1];if(l&&K(add(P(l[1]),1))>=r[0]){if(r[1]>l[1])l[1]=r[1]}else m.push([r[0],r[1]])});const per=m.reduce((t,r)=>t+diff(P(r[0]),P(r[1]))+1,0);return{q,per,tot:q+per,merged:m}}
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.people||!st.people.length){const ex={id:uid(),name:'Ejemplo',ex:true,pens:'jub',madre:true,kids:[{d:'2010-05-14',t:'parto',n:1,full:false}],ints:[{fin:'2010-02-28',paro:'2010-08-31',nop:false,vuelta:'2011-05-02'}],exc:[{from:'2013-01-01',to:'2014-12-31',t:'exh'}]};st={cur:ex.id,people:[ex]}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const me=()=>st.people.find(p=>p.id===st.cur)||st.people[0];
+const touch=()=>{me().ex=false;save();render()};
 
-function calc(){
-  const kids=bs.kids.filter(k=>k.d).map((k,i)=>({...k,i,date:P(k.d)})).sort((a,b)=>a.date-b.date);
-  const per=bs.per.filter(p=>p.from&&p.to).map(p=>({...p,a:P(p.from),b:P(p.to),len:diff(P(p.from),P(p.to))+1}));
-  /* art. 235 */
-  const r235=[];let c235=0;
-  const ok235=bs.madre&&(bs.pens==='jub'||bs.pens==='ip');
-  kids.forEach(k=>{if(k.t!=='parto')return;const d=k.full?0:112+14*Math.max(0,(+k.n||1)-1);r235.push({k,d});if(ok235)c235+=d});
-  /* art. 236 */
-  const used=new Map();const r236=[];let c236=0;
-  kids.forEach(k=>{const wa=k.t==='parto'?addMo(k.date,-9):addMo(k.date,-3),wb=addY(k.date,6);let got=0;const hits=[];
-    per.filter(p=>p.t==='int'&&p.a>=wa&&p.a<=wb).forEach(p=>{const left=p.len-(used.get(p)||0),take=Math.max(0,Math.min(left,270-got));if(take>0){used.set(p,(used.get(p)||0)+take);got+=take;hits.push({p,take})}});
-    r236.push({k,wa,wb,got,hits});c236+=got});
-  /* art. 237 */
-  const ok237=['jub','ip','ms','nac'].includes(bs.pens);let c237h=0,c237f=0;const r237=[];
-  per.filter(p=>p.t==='exh'||p.t==='exf').forEach(p=>{const capEnd=add(addY(p.a,3),-1),cEnd=p.b<capEnd?p.b:capEnd,d=diff(p.a,cEnd)+1;r237.push({p,cEnd,d});if(p.t==='exh')c237h+=d;else c237f+=d});
-  /* tope de 5 años (236 + 237.1) */
-  let cap=false;if(c236+c237h>1825){cap=true;c236=Math.max(0,1825-c237h)}
-  const pmc=c235+(ok237?c237h+c237f:0);
-  return{kids,per,r235,c235,ok235,r236,c236,r237,c237h,c237f,ok237,cap,pmc,cuantia:pmc+c236};
+function intInfo(it){
+  if(!it.fin)return null;
+  const fin=P(it.fin),paro=(!it.nop&&it.paro)?P(it.paro):null;
+  const cause=paro&&paro>fin?paro:fin,a=add(cause,1),open=!it.vuelta,b=open?today():add(P(it.vuelta),-1);
+  return{fin,paro:paro&&paro>fin?paro:null,cause,a,b,open,len:Math.max(0,diff(a,b)+1),bad:paro&&paro<fin,badV:it.vuelta&&P(it.vuelta)<=cause};
 }
-window.benef235=()=>{const r=calc();return r.ok235?r.c235:0};
 
-function tl(r){
-  const pts=[];r.kids.forEach(k=>{pts.push(addMo(k.date,-9),addY(k.date,6))});r.per.forEach(p=>{pts.push(p.a,p.b)});
-  if(!pts.length)return'';
-  let t0=new Date(Math.min(...pts)),t1=new Date(Math.max(...pts));t0=new Date(t0.getFullYear(),0,1,12);t1=new Date(t1.getFullYear()+1,0,1,12);
+function calc(p){
+  const kids=p.kids.filter(k=>k.d).map(k=>({...k,date:P(k.d)})).sort((a,b)=>a.date-b.date);
+  const ints=p.ints.map((it,i)=>({i,it,z:intInfo(it)})).filter(x=>x.z&&x.z.len>0);
+  const ok235=p.madre&&(p.pens==='jub'||p.pens==='ip');let c235=0;
+  kids.forEach(k=>{if(k.t==='parto'&&!k.full&&ok235)c235+=112+14*Math.max(0,(+k.n||1)-1)});
+  const used=new Map(),r236=[];let c236=0;
+  kids.forEach((k,ki)=>{const wa=k.t==='parto'?addMo(k.date,-9):addMo(k.date,-3),wb=addY(k.date,6);let got=0;const hits=[];
+    ints.filter(x=>x.z.cause>=wa&&x.z.cause<=wb).forEach(x=>{const left=x.z.len-(used.get(x.i)||0),take=Math.max(0,Math.min(left,270-got));if(take>0){used.set(x.i,(used.get(x.i)||0)+take);got+=take;hits.push({x,take})}});
+    r236.push({k,ki,wa,wb,got,hits});c236+=got});
+  const ok237=['jub','ip','ms','nac'].includes(p.pens);let c237h=0,c237f=0;const r237=[];
+  p.exc.filter(e=>e.from&&e.to&&e.to>=e.from).forEach(e=>{const a=P(e.from),b=P(e.to),capEnd=add(addY(a,3),-1),cEnd=b<capEnd?b:capEnd,d=diff(a,cEnd)+1;r237.push({e,a,b,cEnd,d});if(e.t==='exh')c237h+=d;else c237f+=d});
+  let cap=false;if(c236+c237h>1825){cap=true;c236=Math.max(0,1825-c237h)}
+  const pmc=(ok235?c235:0)+(ok237?c237h+c237f:0);
+  const wk=workDays(p);
+  return{kids,ints,ok235,c235,r236,c236,ok237,c237h,c237f,r237,cap,pmc,cuantia:pmc+c236,wk};
+}
+window.benef235=()=>{const r=calc(me());return r.ok235?r.c235:0};
+
+function timeline(p,r){
+  const pts=[];r.kids.forEach(k=>pts.push(addMo(k.date,-9),addY(k.date,6)));r.wk.merged.forEach(m=>pts.push(P(m[0]),P(m[1])));r.ints.forEach(x=>pts.push(x.z.fin,x.z.b));r.r237.forEach(z=>pts.push(z.a,z.b));
+  if(!pts.length)return'<div class="btl"><p class="small" style="margin:0">Añade un hijo para ver la línea de tiempo.</p></div>';
+  const t0=new Date(new Date(Math.min(...pts)).getFullYear(),0,1,12),t1=new Date(new Date(Math.max(...pts)).getFullYear()+1,0,1,12);
   const span=diff(t0,t1),x=d=>(diff(t0,d)/span*100).toFixed(2)+'%',w=(a,b)=>(Math.max(.4,(diff(a,b)+1)/span*100)).toFixed(2)+'%';
   const bar=(a,b,cls,tip,lab)=>'<b class="'+cls+'" style="left:'+x(a)+';width:'+w(a,b)+'" title="'+esc(tip)+'">'+(lab?'<em>'+esc(lab)+'</em>':'')+'</b>';
-  let rows='';
-  rows+='<div class="bl"><span>Hijos</span><div class="bt">'+r.kids.map((k,i)=>'<i class="kid" style="left:'+x(k.date)+'" title="'+esc((k.t==='parto'?'Parto':'Adopción o acogimiento')+' · '+sD(k.date))+'"><em>'+(i+1)+'</em></i>').join('')+'</div></div>';
-  r.r236.forEach((z,i)=>{rows+='<div class="bl"><span>Hijo '+(i+1)+' · art. 236</span><div class="bt">'+bar(z.wa,z.wb,'win','Periodo en el que tiene que empezar la interrupción: del '+sD(z.wa)+' al '+sD(z.wb))+z.hits.map(h=>bar(h.p.a,add(h.p.a,h.take-1),'cr','Se computan '+pl(h.take,'día','días')+' de esta interrupción',pl(h.take,'día','días'))).join('')+'</div></div>'});
-  const ints=r.per.filter(p=>p.t==='int');if(ints.length)rows+='<div class="bl"><span>Interrupciones</span><div class="bt">'+ints.map(p=>bar(p.a,p.b,'int',PT.int+': '+sD(p.a)+' – '+sD(p.b))).join('')+'</div></div>';
-  if(r.r237.length)rows+='<div class="bl"><span>Excedencias · art. 237</span><div class="bt">'+r.r237.map(z=>bar(z.p.a,z.p.b,'exo',PT[z.p.t]+': '+sD(z.p.a)+' – '+sD(z.p.b))+bar(z.p.a,z.cEnd,'ex','Cuentan como cotizados '+pl(z.d,'día','días'),pl(z.d,'día','días'))).join('')+'</div></div>';
+  const dot=(d,cls,tip,lab)=>'<i class="kid '+cls+'" style="left:'+x(d)+'" title="'+esc(tip)+'"><em>'+esc(lab)+'</em></i>';
+  let rows='<div class="bl"><span>Hijos</span><div class="bt">'+r.kids.map((k,i)=>dot(k.date,'','Hijo '+(i+1)+' · '+(k.t==='parto'?'parto':'adopción o acogimiento')+' · '+sD(k.date),String(i+1))).join('')+'</div></div>';
+  r.r236.forEach(z=>{rows+='<div class="bl"><span>Hijo '+(z.ki+1)+' · art. 236</span><div class="bt">'+bar(z.wa,z.wb,'win','Si el contrato o el paro terminan entre el '+sD(z.wa)+' y el '+sD(z.wb)+', cuenta la interrupción')+z.hits.map(h=>bar(h.x.z.a,add(h.x.z.a,h.take-1),'cr','Se computan '+pl(h.take,'día','días'),pl(h.take,'día','días'))).join('')+'</div></div>'});
+  if(r.ints.length)rows+='<div class="bl"><span>Trabajo</span><div class="bt">'+r.ints.map((v,i)=>(v.z.paro?bar(add(v.z.fin,1),v.z.paro,'paro','Paro (cotiza): '+sD(add(v.z.fin,1))+' – '+sD(v.z.paro)):'')+bar(v.z.a,v.z.b,'int','Sin cotizar: '+sD(v.z.a)+' – '+sD(v.z.b)+(v.z.open?' (sin fecha de vuelta)':''))+dot(v.z.fin,'fin','Fin del contrato '+(i+1)+': '+sD(v.z.fin),'F')+(v.z.open?'':dot(P(p.ints[v.i].vuelta),'vu','Vuelta al trabajo: '+sD(P(p.ints[v.i].vuelta)),'V'))).join('')+'</div></div>';
+  if(r.wk.merged.length)rows+='<div class="bl"><span>Trabajado</span><div class="bt">'+r.wk.merged.map(m=>bar(P(m[0]),P(m[1]),'cr','Trabajado: '+sD(P(m[0]))+' – '+sD(P(m[1])))).join('')+'</div></div>';
+  if(r.r237.length)rows+='<div class="bl"><span>Excedencias</span><div class="bt">'+r.r237.map(z=>bar(z.a,z.b,'exo',EXT[z.e.t]+': '+sD(z.a)+' – '+sD(z.b))+bar(z.a,z.cEnd,'ex','Cuentan como cotizados '+pl(z.d,'día','días'),pl(z.d,'día','días'))).join('')+'</div></div>';
   let ticks='';const y0=t0.getFullYear(),y1=t1.getFullYear(),step=Math.max(1,Math.ceil((y1-y0)/8));for(let y=y0;y<=y1;y+=step)ticks+='<span style="left:'+x(new Date(y,0,1,12))+'">'+y+'</span>';
-  return '<div class="btl">'+rows+'<div class="bl"><span></span><div class="bax">'+ticks+'</div></div></div>';
+  return '<div class="btl">'+rows+'<div class="bl"><span></span><div class="bax">'+ticks+'</div></div><div class="bleg"><span><i class="sw" style="background:var(--red)"></i>Hijo</span><span><i class="sw" style="background:var(--ink)"></i>F fin del contrato</span><span><i class="sw" style="background:var(--jud)"></i>Paro</span><span><i class="sw" style="background:var(--wkI)"></i>Sin cotizar</span><span><i class="sw" style="background:var(--cntI)"></i>V vuelta al trabajo</span><span><i class="sw" style="border:1px dashed var(--acc)"></i>Plazo del art. 236</span></div></div>';
 }
 
 function render(){
-  $('bPens').value=bs.pens;$('bMadre').checked=!!bs.madre;
-  $('bKids').innerHTML=bs.kids.map((k,i)=>'<div class="krow" data-i="'+i+'"><span class="kn">'+(i+1)+'</span><input type="date" data-f="d" value="'+esc(k.d)+'" aria-label="Fecha del hijo '+(i+1)+'"><select data-f="t" aria-label="Tipo"><option value="parto"'+(k.t==='parto'?' selected':'')+'>Parto</option><option value="adop"'+(k.t!=='parto'?' selected':'')+'>Adopción o acogimiento</option></select>'+(k.t==='parto'?'<label class="ck"><input type="number" data-f="n" min="1" max="9" value="'+esc(k.n||1)+'" style="width:64px" aria-label="Hijos en el parto">hijos en el parto</label><label class="ck"><input type="checkbox" data-f="full"'+(k.full?' checked':'')+'>Cotizó las 16 semanas del descanso</label>':'')+'<button class="x" data-rm="'+i+'" aria-label="Quitar hijo">×</button></div>').join('');
-  $('bPer').innerHTML=bs.per.map((p,i)=>'<li><i class="sw '+p.t+'"></i><span>'+(p.from?sD(P(p.from)):'?')+' – '+(p.to?sD(P(p.to)):'?')+'</span><em>'+esc(PT[p.t])+'</em><button class="x" data-rp="'+i+'" aria-label="Quitar periodo">×</button></li>').join('')||'<li><span class="small">Sin periodos.</span></li>';
-  const r=calc();
+  const p=me();
+  $('bPpl').innerHTML=st.people.map(q=>'<button class="pp" data-pp="'+q.id+'" aria-pressed="'+(q.id===p.id)+'">'+esc(q.name||'Sin nombre')+'</button>').join('')+'<button class="pp add" id="bNewP">+ Nueva persona</button>';
+  if(document.activeElement!==$('bName'))$('bName').value=p.name||'';
+  $('bPens').value=p.pens;$('bMadre').checked=!!p.madre;
+  $('bKids').innerHTML=p.kids.map((k,i)=>'<div class="erow" data-i="'+i+'"><span class="kn">'+(i+1)+'</span><label class="f"><span>Nacimiento o adopción</span><input type="date" data-f="d" value="'+esc(k.d)+'"></label><label class="f"><span>Tipo</span><select data-f="t"><option value="parto"'+(k.t==='parto'?' selected':'')+'>Parto</option><option value="adop"'+(k.t!=='parto'?' selected':'')+'>Adopción o acogimiento</option></select></label>'+(k.t==='parto'?'<label class="f"><span>Hijos en el parto</span><input type="number" data-f="n" min="1" max="9" value="'+esc(k.n||1)+'" style="width:90px"></label><label class="ck"><input type="checkbox" data-f="full"'+(k.full?' checked':'')+'>Cotizó las 16 semanas del descanso</label>':'')+'<button class="x" data-rm="kids" data-i="'+i+'" aria-label="Quitar hijo">×</button></div>').join('')||'<p class="small">Sin hijos todavía.</p>';
+  $('bInts').innerHTML=p.ints.map((it,i)=>{const z=intInfo(it);let msg='Pon al menos la fecha de fin del contrato.';if(z){msg=z.bad?'El fin del paro no puede ser anterior al fin del contrato.':z.badV?'La vuelta al trabajo tiene que ser posterior al fin '+(z.paro?'del paro':'del contrato')+'.':'Sin cotizar del '+sD(z.a)+' al '+sD(z.b)+(z.open?' (hoy; falta la vuelta)':'')+' · <b>'+pl(z.len,'día','días')+'</b>'+(z.paro?' · antes, '+pl(diff(z.fin,z.paro),'día','días')+' de paro':'')}
+    return '<div class="erow" data-i="'+i+'"><span class="kn dk">'+(i+1)+'</span><label class="f"><span>Fin del contrato</span><input type="date" data-f="fin" value="'+esc(it.fin||'')+'"></label><label class="f"><span>Fin del paro</span><input type="date" data-f="paro" value="'+esc(it.nop?'':(it.paro||''))+'"'+(it.nop?' disabled':'')+'></label><label class="ck"><input type="checkbox" data-f="nop"'+(it.nop?' checked':'')+'>Sin paro</label><label class="f"><span>Vuelta al trabajo</span><input type="date" data-f="vuelta" value="'+esc(it.vuelta||'')+'"></label><button class="x" data-rm="ints" data-i="'+i+'" aria-label="Quitar">×</button><p class="small eres">'+msg+'</p></div>'}).join('')||'<p class="small">Sin fines de contrato todavía.</p>';
+  $('bExc').innerHTML=p.exc.map((e,i)=>{const d=e.from&&e.to&&e.to>=e.from?diff(P(e.from),P(e.to))+1:0;return '<div class="erow" data-i="'+i+'"><span class="kn ex">'+(i+1)+'</span><label class="f"><span>Desde</span><input type="date" data-f="from" value="'+esc(e.from||'')+'"></label><label class="f"><span>Hasta</span><input type="date" data-f="to" value="'+esc(e.to||'')+'"></label><label class="f"><span>Motivo</span><select data-f="t"><option value="exh"'+(e.t==='exh'?' selected':'')+'>Cuidado de hijo o menor</option><option value="exf"'+(e.t==='exf'?' selected':'')+'>Cuidado de un familiar</option></select></label><button class="x" data-rm="exc" data-i="'+i+'" aria-label="Quitar">×</button>'+(d?'<p class="small eres">'+pl(d,'día','días')+(d>1095?' · cuentan los 3 primeros años':'')+'</p>':'')+'</div>'}).join('')||'<p class="small">Sin excedencias.</p>';
+  const cq=p.cq||{};$('bCq').querySelectorAll('[data-cq]').forEach(i=>{if(document.activeElement!==i)i.value=cq[i.dataset.cq]||''});
+  $('bWork').innerHTML=(p.work||[]).map((w,i)=>{const d=w.from&&w.to&&w.to>=w.from?diff(P(w.from),P(w.to))+1:0;return '<div class="erow" data-i="'+i+'"><span class="kn wk">'+(i+1)+'</span><label class="f"><span>Desde</span><input type="date" data-f="from" value="'+esc(w.from||'')+'"></label><label class="f"><span>Hasta</span><input type="date" data-f="to" value="'+esc(w.to||'')+'"></label><button class="x" data-rm="work" data-i="'+i+'" aria-label="Quitar">×</button>'+(d?'<p class="small eres">'+pl(d,'día','días')+' · '+ymd(d)+'</p>':'')+'</div>'}).join('');
+  renderRes();
+}
+function renderRes(){
+  const p=me(),r=calc(p);
+  $('bCqTxt').textContent=r.wk.q?'= '+pl(r.wk.q,'día','días'):'';
   const card=(t,art,d,ok,txt,pmc)=>'<div class="bcard'+(ok?'':' off')+'"><p class="small" style="margin:0">'+art+'</p><h3>'+t+'</h3><div class="need">'+pl(d,'día','días')+'</div><p class="small">'+txt+'</p><span class="pchip" style="margin:6px 0 0">'+(pmc?'Cuenta para el periodo mínimo':'No cuenta para el periodo mínimo')+'</span></div>';
-  let h='<div class="verdict '+(r.cuantia?'ok':'na')+'">'+(r.cuantia?pl(r.cuantia,'día','días')+' más como cotizados':'Sin días adicionales')+'<small>'+pl(r.pmc,'día cuenta','días cuentan')+' también para el periodo mínimo de cotización · pensión: '+esc(PENS[bs.pens].toLowerCase())+'</small></div>';
-  h+='<div class="bcards">';
-  h+=card('Días por parto','Art. 235',r.ok235?r.c235:0,r.ok235,!bs.madre?'Solo para la madre que dio a luz.':!r.ok235?'Solo en jubilación e incapacidad permanente.':'112 días por parto y 14 más por cada hijo a partir del segundo en partos múltiples, salvo que cotizara todo el descanso.',true);
-  h+=card('Cuidado de hijos','Art. 236',r.c236,true,'Interrupciones por fin del contrato o del paro que empiezan entre 9 meses antes del parto (3 antes de la adopción) y el final del sexto año: hasta 270 días por hijo, nunca más que la interrupción real.'+(r.cap?' Recortado por el tope de 5 años.':''),false);
-  h+=card('Excedencias','Art. 237',r.ok237?r.c237h+r.c237f:0,r.ok237,'Hasta 3 años de excedencia por cuidado de cada hijo y los 3 primeros años por cuidado de familiares cuentan como cotización efectiva.',true);
-  h+='</div>';
-  h+=tl(r);
-  if(r.cap)h+='<p class="small">Tope del art. 236.2: los periodos por cuidado de hijos de los arts. 236 y 237.1 no pueden superar 5 años en total.</p>';
-  h+='<div class="row"><button class="btn" id="bToMap"'+(r.r237.length?'':' disabled')+'>Marcar las excedencias en el mapa de periodos mínimos</button><button class="btn" id="bFromMap">Traer las interrupciones del mapa</button></div>';
-  h+='<p class="small">La reducción de jornada por cuidado de menores (art. 237.3) no suma días: hace que esas cotizaciones cuenten al 100 % para la cuantía. Los días por parto se pueden sumar en la calculadora de periodos mínimos.</p>';
-  $('bRes').innerHTML=(bs.ex?'<p class="small" style="margin:0 0 8px">Viene con un ejemplo: cámbialo por tus datos.</p>':'')+h;
+  let h=(p.ex?'<p class="small" style="margin:0 0 8px">Esta persona es un ejemplo: cámbiala o crea una nueva.</p>':'');
+  h+='<div class="verdict '+(r.cuantia?'ok':'na')+'">'+esc(p.name||'Sin nombre')+': '+(r.cuantia?pl(r.cuantia,'día','días')+' más como cotizados':'sin días adicionales')+'<small>'+pl(r.pmc,'día cuenta','días cuentan')+' también para el periodo mínimo · pensión: '+esc(PENS[p.pens].toLowerCase())+'</small></div>';
+  const ben=r.cuantia,tq=r.wk.tot,line=(a,b,c,cls)=>'<div class="trow'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b><em>'+c+'</em></div>';
+  h+='<div class="tot">'+line('Tiempo cotizado escrito',pl(r.wk.q,'día','días'),r.wk.q?ymd(r.wk.q):'—')+line('Periodos trabajados',pl(r.wk.per,'día','días'),r.wk.per?ymd(r.wk.per):'—')+line('Beneficios por hijos',pl(ben,'día','días'),ben?ymd(ben):'—')+line('Total cotizado',pl(tq+ben,'día','días'),ymd(tq+ben),'big')+line('Total para el periodo mínimo',pl(tq+r.pmc,'día','días'),ymd(tq+r.pmc)+' · sin el art. 236','mid')+'</div>';
+  if(p.pens==='jub'){const pm=tq+r.pmc,need=15*365;h+='<div class="pv-in" style="margin:0 0 14px"><span class="small" style="margin:0">Jubilación ordinaria (15 años)</span><span class="prog"><i class="'+(pm>=need?'ok':'')+'" style="width:'+Math.min(100,pm/need*100)+'%"></i></span><span class="pst '+(pm>=need?'ok':'ko')+'">'+(pm>=need?'Cumple':'Faltan '+ymd(need-pm))+'</span></div>'}
+  h+='<div class="bcards">'+card('Días por parto','Art. 235',r.ok235?r.c235:0,r.ok235,!p.madre?'Solo para la madre que dio a luz.':!r.ok235?'Solo en jubilación e incapacidad permanente.':'112 días por parto y 14 más por cada hijo a partir del segundo en partos múltiples, salvo que cotizara todo el descanso.',true)+card('Cuidado de hijos','Art. 236',r.c236,true,'Si el contrato o el paro terminan entre 9 meses antes del parto (3 antes de la adopción) y el final del sexto año, cuenta el tiempo sin cotizar hasta la vuelta al trabajo: hasta 270 días por hijo.'+(r.cap?' Recortado por el tope de 5 años.':''),false)+card('Excedencias','Art. 237',r.ok237?r.c237h+r.c237f:0,r.ok237,'Hasta 3 años de excedencia por cuidado de cada hijo y los 3 primeros por cuidado de familiares cuentan como cotización efectiva.',true)+'</div>';
+  h+=timeline(p,r);
+  if(r.cap)h+='<p class="small">Tope del art. 236.2: los periodos de los arts. 236 y 237.1 no pueden superar 5 años en total.</p>';
+  h+='<div class="row"><button class="btn" id="bToMap"'+(r.r237.length&&r.ok237?'':' disabled')+'>Marcar las excedencias en el mapa de periodos mínimos</button><button class="btn" id="bFromMap">Traer los huecos del mapa</button></div>';
+  h+='<p class="small">El paro contributivo cotiza, así que la interrupción empieza al terminar el paro; si no hubo paro, al día siguiente del fin del contrato. El art. 236 solo se reconoce a uno de los progenitores. La reducción de jornada (art. 237.3) no suma días: hace que esas cotizaciones cuenten al 100 %.</p>';
+  $('bRes').innerHTML=h;
 }
 
-$('bPens').addEventListener('change',e=>{bs.pens=e.target.value;save();render()});
-$('bMadre').addEventListener('change',e=>{bs.madre=e.target.checked;save();render()});
-$('bAddKid').addEventListener('click',()=>{bs.kids.push({d:'',t:'parto',n:1,full:false});save();render()});
-$('bKids').addEventListener('change',e=>{const row=e.target.closest('.krow');if(!row)return;const k=bs.kids[+row.dataset.i],f=e.target.dataset.f;if(!f)return;k[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();render()});
-$('bKids').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){bs.kids.splice(+b.dataset.rm,1);save();render()}});
-$('bAddPer').addEventListener('click',()=>{let f=$('bF').value,t=$('bT').value;if(!f||!t)return;if(t<f)[f,t]=[t,f];bs.per.push({from:f,to:t,t:$('bTy').value});bs.per.sort((a,b)=>a.from<b.from?-1:1);$('bF').value=$('bT').value='';save();render()});
-$('bPer').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){bs.per.splice(+b.dataset.rp,1);save();render()}});
+$('bPpl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pp]');if(b){st.cur=b.dataset.pp;save();render();if(window.renderPmc&&!$('vPmc').hidden)window.renderPmc();return}
+  if(e.target.closest('#bNewP')){const q=newPerson('Persona '+(st.people.length+1));st.people.push(q);st.cur=q.id;save();render();$('bName').focus();$('bName').select()}
+});
+$('bName').addEventListener('input',e=>{me().name=e.target.value;me().ex=false;save();$('bPpl').querySelector('[aria-pressed="true"]').textContent=e.target.value||'Sin nombre'});
+$('bDelP').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{b.dataset.sure='';b.textContent='Borrar esta persona'},3000);return}b.dataset.sure='';b.textContent='Borrar esta persona';st.people=st.people.filter(q=>q.id!==st.cur);if(!st.people.length)st.people.push(newPerson('Persona 1'));st.cur=st.people[0].id;save();render()});
+$('bPens').addEventListener('change',e=>{me().pens=e.target.value;touch()});
+$('bMadre').addEventListener('change',e=>{me().madre=e.target.checked;touch()});
+$('bAddKid').addEventListener('click',()=>{me().kids.push({d:'',t:'parto',n:1,full:false});touch()});
+$('bAddInt').addEventListener('click',()=>{me().ints.push({fin:'',paro:'',nop:false,vuelta:''});touch()});
+$('bAddExc').addEventListener('click',()=>{me().exc.push({from:'',to:'',t:'exh'});touch()});
+$('bAddWork').addEventListener('click',()=>{const p=me();(p.work=p.work||[]).push({from:'',to:''});touch()});
+$('bCq').addEventListener('input',e=>{const i=e.target.closest('[data-cq]');if(!i)return;const p=me();p.cq=p.cq||{};p.cq[i.dataset.cq]=i.value;p.ex=false;save();renderRes()});
+$('bWorkMap').addEventListener('click',e=>{if(!window.pmcPeriods)return;const p=me();p.work=p.work||[];const ps=window.pmcPeriods().filter(x=>x.t==='cot'||x.t==='asi');let n=0;ps.forEach(x=>{if(!p.work.some(w=>w.from===x.from&&w.to===x.to)){p.work.push({from:x.from,to:x.to});n++}});touch();if(!n)$('bWorkMap').textContent=ps.length?'Ya estaban todos':'El mapa está vacío'});
+[['bKids','kids'],['bInts','ints'],['bExc','exc'],['bWork','work']].forEach(([id,key])=>{
+  $(id).addEventListener('change',e=>{const row=e.target.closest('.erow'),f=e.target.dataset.f;if(!row||!f)return;const o=me()[key][+row.dataset.i];o[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(key==='ints'&&f==='nop'&&o.nop)o.paro='';if((key==='exc'||key==='work')&&o.from&&o.to&&o.to<o.from)[o.from,o.to]=[o.to,o.from];touch()});
+  $(id).addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){me()[b.dataset.rm].splice(+b.dataset.i,1);touch()}});
+});
 $('bRes').addEventListener('click',e=>{
-  if(e.target.closest('#bToMap')&&window.pmcAddPeriods){const r=calc();if(!r.ok237)return;window.pmcAddPeriods(r.r237.map(z=>({from:K(z.p.a),to:K(z.cEnd),t:'asi'})));e.target.closest('#bToMap').textContent='Marcadas en el mapa como asimiladas que cotizan'}
-  if(e.target.closest('#bFromMap')&&window.pmcPeriods){const ps=window.pmcPeriods().filter(p=>p.t==='cot'||p.t==='asi');let n=0;for(let i=1;i<ps.length;i++){const a=add(P(ps[i-1].to),1),b=add(P(ps[i].from),-1);if(b>=a&&!bs.per.some(p=>p.t==='int'&&p.from===K(a))){bs.per.push({from:K(a),to:K(b),t:'int'});n++}}bs.per.sort((a,b)=>a.from<b.from?-1:1);save();render();if(!n){const x=$('bFromMap');if(x)x.textContent='No hay huecos nuevos en el mapa'}}
+  if(e.target.closest('#bToMap')&&window.pmcAddPeriods){const r=calc(me());window.pmcAddPeriods(r.r237.map(z=>({from:K(z.a),to:K(z.cEnd),t:'asi'})));e.target.closest('#bToMap').textContent='Marcadas en el mapa como asimiladas que cotizan'}
+  if(e.target.closest('#bFromMap')&&window.pmcPeriods){const ps=window.pmcPeriods().filter(p=>p.t==='cot'||p.t==='asi'),p=me();let n=0;for(let i=1;i<ps.length;i++){const fin=ps[i-1].to,vu=ps[i].from;if(diff(P(fin),P(vu))>1&&!p.ints.some(x=>x.fin===fin)){p.ints.push({fin,paro:'',nop:true,vuelta:vu});n++}}p.ints.sort((a,b)=>(a.fin||'')<(b.fin||'')?-1:1);touch();if(!n){const x=$('bFromMap');if(x)x.textContent='No hay huecos nuevos en el mapa'}}
 });
 window.renderBenef=render;
 }
@@ -2117,12 +2191,12 @@ let last='';
 function go(r){
   r=r||'inicio';if(r==='pmc')r='cotizacion';if(!R[r])r='inicio';
   ['vHome','pgPlazos','tab1','tab2','tab3'].forEach(id=>$(id).hidden=id!==R[r]);
-  $('ribbon').hidden=r==='inicio';
+  $('ribbon').hidden=r==='inicio';$('subRibbon').hidden=R[r]!=='pgPlazos';
   const m=MAIN[r]||r;
   document.querySelectorAll('#ribbon .rtabs [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===m));
   if(R[r]==='pgPlazos'){
     $('vPlazos').hidden=r!=='plazos';$('vPmc').hidden=r!=='cotizacion';$('vBen').hidden=r!=='beneficios';
-    document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===r));
+    document.querySelectorAll('#subRibbon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===r));
     if(r==='cotizacion'&&window.renderPmc)window.renderPmc();
     if(r==='beneficios'&&window.renderBenef)window.renderBenef();
   }
