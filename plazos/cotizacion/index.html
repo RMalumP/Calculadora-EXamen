@@ -388,7 +388,7 @@ input.auto{background:var(--panel)}
   </div>
   <div class="hdata">
     <p><b>Tus datos se quedan en este dispositivo.</b> Festivos, tipos guardados y ajustes se guardan solos y funcionan sin conexión. Puedes instalar la aplicación desde el menú del navegador («Instalar» o «Añadir a pantalla de inicio»).</p>
-    <div class="row"><button class="btn" data-backup="export">Exportar copia</button><button class="btn" data-backup="import">Importar copia</button><button class="btn pri" id="pwaInstall" hidden>Instalar aplicación</button></div>
+    <div class="row"><button class="btn" data-backup="export">Exportar copia</button><button class="btn" data-backup="import">Importar copia</button><button class="btn pri" id="pwaInstall" hidden>Instalar aplicación</button><button class="btn" data-backup="reset">Reiniciar todo</button></div>
   </div>
 </div>
 
@@ -474,6 +474,7 @@ input.auto{background:var(--panel)}
       </details>
       <p class="small">Los festivos y ajustes se guardan en este dispositivo. Haz una copia para pasarlos a otro o por si borras los datos del navegador.</p>
       <div class="row"><button class="btn" data-backup="export">Exportar copia</button><button class="btn" data-backup="import">Importar copia</button></div>
+      <div class="row"><button class="btn" id="rstFes">Reiniciar festivos</button></div>
     </div>
 
     <div class="pn" id="minePn" hidden>
@@ -1250,6 +1251,7 @@ $('perList').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)co
 $('addFes').addEventListener('click',()=>{const k=$('fd').value;if(!k)return;const n=$('fn').value.trim()||'Festivo',rep=$('fy').checked;commit(()=>{if(rep)state.festY[k.slice(5)]=n;else state.fest[k]=n});$('fd').value=$('fn').value='';$('fy').checked=false});
 $('fesList').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;commit(()=>{if(b.dataset.y)delete state.festY[b.dataset.y];else delete state.fest[b.dataset.k]})});
 $('natBtn').addEventListener('click',()=>{const[y1,y2]=years(compute());commit(()=>{for(let y=y1;y<=y2;y++)nacionales(y).forEach(([k,n])=>{if(!state.fest[k])state.fest[k]=n})})});
+$('rstFes').addEventListener('click',()=>{if(!confirm('Se borrarán los festivos que hayas añadido y se volverán a poner solo los nacionales de este año y el siguiente. ¿Continuar?'))return;commit(()=>{const d=defaults();state.fest=d.fest;state.festY={};state.natY=d.natY})});
 $('clrFes').addEventListener('click',()=>commit(()=>{state.fest={};state.festY={}}));
 $('clrOv').addEventListener('click',()=>commit(()=>state.ov={}));
 $('reset').addEventListener('click',()=>commit(()=>{const mine=state.mine,d=defaults();Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,d,{mine})}));
@@ -2257,7 +2259,7 @@ window.renderBenef=render;
     const el = exEl(id); if (!el) return;
     ['input','change','click','wheel'].forEach(ev => el.addEventListener(ev, exQueue, {passive: true}));
   });
-  window.addEventListener('pagehide', () => { if (exT) { clearTimeout(exT); exSave(); } });
+  window.addEventListener('pagehide', () => { if (exT && !window.__calcReset) { clearTimeout(exT); exSave(); } });
 
   // Mousewheel on all counter inputs (including blank fields)
   let _wheelActive = false;
@@ -2388,9 +2390,16 @@ let promptEv=null;const ib=document.getElementById('pwaInstall');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;if(ib)ib.hidden=false});
 window.addEventListener('appinstalled',()=>{promptEv=null;if(ib)ib.hidden=true});
 if(ib)ib.addEventListener('click',()=>{if(!promptEv)return;promptEv.prompt();promptEv.userChoice.finally(()=>{promptEv=null;ib.hidden=true})});
+function reiniciar(){
+  if(!confirm('Se borrarán todos tus datos de este dispositivo: festivos, tipos guardados, suspensiones y ajustes de todas las calculadoras. Si quieres conservarlos, exporta antes una copia. ¿Borrar todo?'))return;
+  window.__calcReset=true;
+  KEYS.forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-backup]');if(!b)return;
-  if(b.dataset.backup==='export')exportar();else importar();
+  const a=b.dataset.backup;
+  if(a==='export')exportar();else if(a==='import')importar();else if(a==='reset')reiniciar();
 });
 }
 </script>
