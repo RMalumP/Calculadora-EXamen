@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadoras</title>
+<meta name="theme-color" content="#15171c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calculadoras">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -191,6 +198,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:10px}
 .home{padding-top:44px;padding-bottom:64px}
 .home h1{font-size:clamp(36px,5vw,52px);margin-bottom:10px}
 .lead{color:var(--mute);margin:0 0 28px;max-width:62ch;font-size:17px}
+.hdata{margin-top:32px;border-top:1px solid var(--line);padding-top:20px;max-width:72ch;color:var(--mute);font-size:15px}.hdata b{color:var(--ink)}.hdata .row{display:flex;flex-wrap:wrap;gap:8px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .hc{font:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
 .hc:hover{border-color:var(--ink)}
@@ -378,6 +386,10 @@ input.auto{background:var(--panel)}
     <button class="hc" data-go="examen"><span class="hn">3</span><div class="hpic hp3"><div><span>A</span><b style="height:68%"></b><i style="bottom:58%"></i></div><div><span>B</span><b style="height:84%"></b><i style="bottom:83%"></i></div></div><h2>Calculadora examen</h2><p>Dos partes, A y B, cada una con su nota de corte, y la nota transformada sobre 100.</p><span class="hgo">Abrir →</span></button>
     <button class="hc" data-go="tribunal"><span class="hn">4</span><div class="hpic hp4"><strong>41 · 12,5</strong><div><b style="width:64%"></b><i style="left:58%"></i></div></div><h2>Nota del tribunal</h2><p>Escribe las notas que publique el tribunal y compara varias secciones con su corte.</p><span class="hgo">Abrir →</span></button>
   </div>
+  <div class="hdata">
+    <p><b>Tus datos se quedan en este dispositivo.</b> Festivos, tipos guardados y ajustes se guardan solos y funcionan sin conexión. Puedes instalar la aplicación desde el menú del navegador («Instalar» o «Añadir a pantalla de inicio»).</p>
+    <div class="row"><button class="btn" data-backup="export">Exportar copia</button><button class="btn" data-backup="import">Importar copia</button><button class="btn pri" id="pwaInstall" hidden>Instalar aplicación</button></div>
+  </div>
 </div>
 
 <div id="pgPlazos" hidden>
@@ -460,6 +472,8 @@ input.auto{background:var(--panel)}
         <div class="row"><button class="btn" id="natBtn">Añadir nacionales</button><button class="btn" id="clrFes">Quitar todos</button></div>
         <ul class="list" id="fesList"></ul>
       </details>
+      <p class="small">Los festivos y ajustes se guardan en este dispositivo. Haz una copia para pasarlos a otro o por si borras los datos del navegador.</p>
+      <div class="row"><button class="btn" data-backup="export">Exportar copia</button><button class="btn" data-backup="import">Importar copia</button></div>
     </div>
 
     <div class="pn" id="minePn" hidden>
@@ -971,9 +985,17 @@ const HINT='<b>Clic</b>: el día cuenta o deja de contar. <b>Arrastrar</b>: eleg
 
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
 function nacionales(y){const L=[['01-01','Año Nuevo'],['01-06','Epifanía del Señor'],['05-01','Fiesta del Trabajo'],['08-15','Asunción de la Virgen'],['10-12','Fiesta Nacional de España'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Natividad del Señor']].map(([md,n])=>[y+'-'+md,n]);L.push([K(add(easter(y),-2)),'Viernes Santo']);return L}
-function defaults(){const t=today(),st={start:K(t),n:10,unit:'d',from:'sig',enot:false,reg:'adm',rules:{...REGS[0].r},fest:{},festY:{},per:[],ov:{},mine:[],pend:null};[t.getFullYear(),t.getFullYear()+1].forEach(y=>nacionales(y).forEach(([k,n])=>st.fest[k]=n));return st}
+function defaults(){const t=today(),st={start:K(t),n:10,unit:'d',from:'sig',enot:false,reg:'adm',rules:{...REGS[0].r},fest:{},festY:{},per:[],ov:{},mine:[],pend:null,natY:[t.getFullYear(),t.getFullYear()+1]};[t.getFullYear(),t.getFullYear()+1].forEach(y=>nacionales(y).forEach(([k,n])=>st.fest[k]=n));return st}
 
 let state,hist=[],flashT=0,viewPre=0,viewPost=0;
+/* Añade los festivos nacionales del año en curso y del siguiente una sola vez por año:
+   si el usuario quita uno, no vuelve a aparecer. Devuelve true si cambió algo. */
+function seedNat(){
+  const y0=today().getFullYear();let ch=false;
+  if(!Array.isArray(state.natY)){state.natY=[];for(let y=y0-10;y<=y0+10;y++)if(nacionales(y).some(([k])=>k in state.fest))state.natY.push(y);ch=true}
+  [y0,y0+1].forEach(y=>{if(state.natY.includes(y))return;nacionales(y).forEach(([k,n])=>{if(!state.fest[k])state.fest[k]=n});state.natY.push(y);ch=true});
+  return ch;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function commit(fn){hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();fn();save();render()}
 const custom=fn=>commit(()=>{fn();state.reg='custom'});
@@ -1249,11 +1271,14 @@ function start(data){
   let s=data&&data.start?data:null;
   if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   const d=defaults();state=Object.assign(d,s||{});state.rules=Object.assign({},REGS[0].r,(s&&s.rules)||{});
+  if(s&&!Array.isArray(s.natY))state.natY=null;
+  if(seedNat())save();
   if(state.reg!=='custom'&&!regById(state.reg))state.reg='custom';
   window.claude?.hot?.snapshot?.(()=>state);
   render();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)start()});
 }
 </script>
 <script>
@@ -2184,6 +2209,56 @@ window.renderBenef=render;
   t2renderCards();
   t3addSection();
 
+  /* ─── Guardado local de las calculadoras de notas (básica, examen y tribunal) ─── */
+  const EXK = 'examen-v1';
+  const EX_IDS = ['t1-escala','t1-cut-bruto','t1-cut-nota','t2A-escala','t2B-escala','t2A-cut-bruto','t2A-cut-nota','t2B-cut-bruto','t2B-cut-nota','comb-cut','t3-global-cutA','t3-global-cutB'];
+  const exEl = id => document.getElementById(id);
+  function exSave() {
+    const inputs = {};
+    EX_IDS.forEach(id => { const el = exEl(id); if (el) inputs[id] = el.value; });
+    const secs = t3ids.map(id => ({
+      own: exEl(`t3-s${id}-owncut`).checked,
+      cA: exEl(`t3-s${id}-cutA`).value, cB: exEl(`t3-s${id}-cutB`).value,
+      a: exEl(`t3-s${id}-A-input`).value, b: exEl(`t3-s${id}-B-input`).value
+    }));
+    exT = 0;
+    try { localStorage.setItem(EXK, JSON.stringify({s1, s2, inputs, secs})); } catch (e) {}
+  }
+  function exLoad() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(EXK)); } catch (e) {}
+    if (!d) return;
+    const inp = d.inputs || {};
+    EX_IDS.forEach(id => { if (typeof inp[id] === 'string' && exEl(id)) exEl(id).value = inp[id]; });
+    if (d.s1) { Object.assign(s1, d.s1); t1setPenalty(s1.pen); t1render(); }
+    if (d.s2) {
+      t2setPenalty(d.s2.pen);
+      Object.assign(s2.A, d.s2.A || {}); Object.assign(s2.B, d.s2.B || {});
+      s2.cutTotal = d.s2.cutTotal ?? null;
+      t2render(); t2renderCards();
+    }
+    if (Array.isArray(d.secs) && d.secs.length) {
+      exEl('t3-sections').innerHTML = ''; t3ids = []; t3counter = 0;
+      d.secs.forEach(x => {
+        t3addSection();
+        const id = t3counter;
+        exEl(`t3-s${id}-owncut`).checked = !!x.own;
+        exEl(`t3-s${id}-cutrow`).style.display = x.own ? 'grid' : 'none';
+        exEl(`t3-s${id}-cutA`).value = x.cA || ''; exEl(`t3-s${id}-cutB`).value = x.cB || '';
+        exEl(`t3-s${id}-A-input`).value = x.a || ''; exEl(`t3-s${id}-B-input`).value = x.b || '';
+        t3update(id);
+      });
+    } else t3globalCutChange();
+  }
+  try { exLoad(); } catch (e) {}
+  let exT = 0;
+  const exQueue = () => { clearTimeout(exT); exT = setTimeout(exSave, 150); };
+  ['tab1','tab2','tab3'].forEach(id => {
+    const el = exEl(id); if (!el) return;
+    ['input','change','click','wheel'].forEach(ev => el.addEventListener(ev, exQueue, {passive: true}));
+  });
+  window.addEventListener('pagehide', () => { if (exT) { clearTimeout(exT); exSave(); } });
+
   // Mousewheel on all counter inputs (including blank fields)
   let _wheelActive = false;
   document.querySelectorAll('.counter input').forEach(inp => {
@@ -2269,6 +2344,54 @@ if(GH){
   window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
   go(location.hash.slice(1)||PAGE);
 }
+}
+</script>
+<script>
+/* ─── PWA: instalación, uso sin conexión y datos guardados en el dispositivo ─── */
+{
+const BASE=document.documentElement.dataset.base||'./';
+const KEYS=['calc-plazos-v4','pmc-v2','benef-v2','examen-v1'];
+if('serviceWorker' in navigator&&/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register(BASE+'sw.js',{scope:BASE}).catch(()=>{}));
+}
+// Pide al navegador que no borre los datos guardados (festivos, ajustes) cuando falte espacio.
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});
+// Al volver atrás con la caché del navegador, recarga para leer los datos más recientes.
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+function exportar(){
+  const data={app:'calculadoras',version:1,fecha:new Date().toISOString(),datos:{}};
+  KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.datos[k]=JSON.parse(v)});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  a.download='calculadoras-copia-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importar(){
+  const i=document.createElement('input');i.type='file';i.accept='application/json,.json';
+  i.addEventListener('change',()=>{
+    const f=i.files&&i.files[0];if(!f)return;
+    f.text().then(t=>{
+      const d=JSON.parse(t);
+      if(!d||d.app!=='calculadoras'||!d.datos)throw new Error('formato');
+      const ks=Object.keys(d.datos).filter(k=>KEYS.includes(k));
+      if(!ks.length)throw new Error('vacío');
+      if(!confirm('Se sustituirán tus festivos y ajustes actuales por los de la copia ('+(d.fecha||'').slice(0,10)+'). ¿Continuar?'))return;
+      ks.forEach(k=>localStorage.setItem(k,JSON.stringify(d.datos[k])));
+      location.reload();
+    }).catch(()=>alert('No se pudo leer el archivo. Elige una copia exportada desde esta aplicación.'));
+  });
+  i.click();
+}
+let promptEv=null;const ib=document.getElementById('pwaInstall');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;if(ib)ib.hidden=false});
+window.addEventListener('appinstalled',()=>{promptEv=null;if(ib)ib.hidden=true});
+if(ib)ib.addEventListener('click',()=>{if(!promptEv)return;promptEv.prompt();promptEv.userChoice.finally(()=>{promptEv=null;ib.hidden=true})});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-backup]');if(!b)return;
+  if(b.dataset.backup==='export')exportar();else importar();
+});
 }
 </script>
 </body>
