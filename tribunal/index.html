@@ -1250,7 +1250,7 @@ $('addPer').addEventListener('click',()=>{let f=$('pf').value,t=$('pt').value||f
 $('perList').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)commit(()=>state.per.splice(+b.dataset.i,1))});
 $('addFes').addEventListener('click',()=>{const k=$('fd').value;if(!k)return;const n=$('fn').value.trim()||'Festivo',rep=$('fy').checked;commit(()=>{if(rep)state.festY[k.slice(5)]=n;else state.fest[k]=n});$('fd').value=$('fn').value='';$('fy').checked=false});
 $('fesList').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;commit(()=>{if(b.dataset.y)delete state.festY[b.dataset.y];else delete state.fest[b.dataset.k]})});
-$('natBtn').addEventListener('click',()=>{const[y1,y2]=years(compute());commit(()=>{for(let y=y1;y<=y2;y++)nacionales(y).forEach(([k,n])=>{if(!state.fest[k])state.fest[k]=n})})});
+$('natBtn').addEventListener('click',()=>{const[y1,y2]=years(compute());commit(()=>{if(!Array.isArray(state.natY))state.natY=[];for(let y=y1;y<=y2;y++){nacionales(y).forEach(([k,n])=>{if(!state.fest[k])state.fest[k]=n});if(!state.natY.includes(y))state.natY.push(y)}})});
 $('rstFes').addEventListener('click',()=>{if(!confirm('Se borrarán los festivos que hayas añadido y se volverán a poner solo los nacionales de este año y el siguiente. ¿Continuar?'))return;commit(()=>{const d=defaults();state.fest=d.fest;state.festY={};state.natY=d.natY})});
 $('clrFes').addEventListener('click',()=>commit(()=>{state.fest={};state.festY={}}));
 $('clrOv').addEventListener('click',()=>commit(()=>state.ov={}));
@@ -2361,9 +2361,14 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().th
 // Al volver atrás con la caché del navegador, recarga para leer los datos más recientes.
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
+// Tras importar o reiniciar, las demás pestañas abiertas recargan para no volver a escribir datos viejos.
+const SYNC='calc-sync';
+function avisar(){try{localStorage.setItem(SYNC,String(Date.now()))}catch(e){}}
+window.addEventListener('storage',e=>{if(e.key===SYNC||e.key===null||(KEYS.includes(e.key)&&e.newValue===null)){window.__calcReset=true;location.reload()}});
+
 function exportar(){
   const data={app:'calculadoras',version:1,fecha:new Date().toISOString(),datos:{}};
-  KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.datos[k]=JSON.parse(v)});
+  KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v===null)return;try{data.datos[k]=JSON.parse(v)}catch(e){}});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -2380,7 +2385,9 @@ function importar(){
       const ks=Object.keys(d.datos).filter(k=>KEYS.includes(k));
       if(!ks.length)throw new Error('vacío');
       if(!confirm('Se sustituirán tus festivos y ajustes actuales por los de la copia ('+(d.fecha||'').slice(0,10)+'). ¿Continuar?'))return;
-      ks.forEach(k=>localStorage.setItem(k,JSON.stringify(d.datos[k])));
+      window.__calcReset=true;
+      KEYS.forEach(k=>ks.includes(k)?localStorage.setItem(k,JSON.stringify(d.datos[k])):localStorage.removeItem(k));
+      avisar();
       location.reload();
     }).catch(()=>alert('No se pudo leer el archivo. Elige una copia exportada desde esta aplicación.'));
   });
@@ -2394,6 +2401,7 @@ function reiniciar(){
   if(!confirm('Se borrarán todos tus datos de este dispositivo: festivos, tipos guardados, suspensiones y ajustes de todas las calculadoras. Si quieres conservarlos, exporta antes una copia. ¿Borrar todo?'))return;
   window.__calcReset=true;
   KEYS.forEach(k=>localStorage.removeItem(k));
+  avisar();
   location.reload();
 }
 document.addEventListener('click',e=>{

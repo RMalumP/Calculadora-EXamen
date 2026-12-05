@@ -15,3 +15,7 @@ gen plazos-beneficios plazos/beneficios ../../
 gen basica basica ../
 gen examen examen ../
 gen tribunal tribunal ../
+# Nueva versión de la caché del service worker cada vez que cambia la app,
+# para que todas las páginas guardadas sin conexión se renueven.
+hash=$(cat index.html manifest.webmanifest | sha256sum | cut -c1-10)
+sed -i "s|^const VERSION = '[^']*';|const VERSION = 'calc-$hash';|" sw.js
