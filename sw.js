@@ -2,7 +2,7 @@
    Las páginas se piden primero a la red (para recibir actualizaciones) y, si no hay
    conexión, se sirven desde la caché. Los datos del usuario NO están aquí: viven en
    localStorage del navegador y el service worker nunca los toca. */
-const VERSION = 'calc-234a299ef8'; // tools/generar-paginas.sh la cambia en cada versión de index.html
+const VERSION = 'calc-bdc3932268'; // tools/generar-paginas.sh la cambia en cada versión de index.html
 const CORE = [
   './',
   'index.html',
